@@ -1,0 +1,43 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.PlatoViewModel
+
+@{
+    ViewData["Title"] = "Registrar Plato";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Registrar Nuevo Plato</h2>
+
+<form asp-action="Registrar" enctype="multipart/form-data" method="post">
+    <div class="form-group">
+        <label asp-for="Nombre"></label>
+        <input asp-for="Nombre" class="form-control" />
+        <span asp-validation-for="Nombre" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Descripcion"></label>
+        <textarea asp-for="Descripcion" class="form-control"></textarea>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Precio"></label>
+        <input asp-for="Precio" class="form-control" />
+        <span asp-validation-for="Precio" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="IdTipoPlato">Tipo de Plato</label>
+        <select asp-for="IdTipoPlato" asp-items="ViewBag.TipoPlatos" class="form-control">
+            <option value="">Seleccione</option>
+        </select>
+        <span asp-validation-for="IdTipoPlato" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Imagen">Imagen</label>
+        <input asp-for="Imagen" type="file" class="form-control-file" />
+    </div>
+
+    <button type="submit" class="btn btn-success">Registrar</button>
+    <a asp-action="Index" class="btn btn-secondary">Volver</a>
+</form>

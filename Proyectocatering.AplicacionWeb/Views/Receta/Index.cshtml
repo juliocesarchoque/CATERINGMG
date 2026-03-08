@@ -1,0 +1,60 @@
+﻿@model IEnumerable<Proyectocatering.Entity.Receta>
+
+@{
+    ViewData["Title"] = "Lista de Recetas";
+}
+
+<h1>Lista de Recetas</h1>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Mensaje"]
+    </div>
+}
+
+@functions {
+    public string TruncarTexto(string texto, int maxLength = 50)
+    {
+        if (string.IsNullOrEmpty(texto))
+            return "";
+
+        return texto.Length <= maxLength ? texto : texto.Substring(0, maxLength) + "...";
+    }
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Id Receta</th>
+            <th>Plato</th>
+            <th>Descripción</th>
+            <th>Tiempo Preparación (min)</th>
+            <th>Instrucciones</th>
+            <th>Costo Estimado (Bs.)</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var receta in Model)
+        {
+            <tr>
+                <td>@receta.IdReceta</td>
+                <td>@receta.IdPlatoNavigation.Nombre</td>
+                <td>@receta.Descripcion</td>
+                <td>@receta.TiempoPreparacion</td>
+                <td title="@receta.Instrucciones">@TruncarTexto(receta.Instrucciones, 50)</td>
+                <td>@(receta.CostoEstimado?.ToString("F2") ?? "0.00")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@receta.IdReceta" class="btn btn-sm btn-primary">Editar</a>
+                    <a asp-action="Details" asp-route-id="@receta.IdReceta" class="btn btn-sm btn-info">Detalles</a>
+                    <form asp-action="Delete" asp-route-id="@receta.IdReceta" method="post" onsubmit="return confirm('¿Está seguro que desea eliminar esta receta?');" style="display:inline">
+                        <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-action="Create" class="btn btn-success">Nueva Receta</a>

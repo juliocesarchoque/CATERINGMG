@@ -1,0 +1,268 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.OrdenProduccionViewModel
+
+@{
+    ViewData["Title"] = "Registrar Orden de Producción";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-clipboard-list"></i> Registrar Orden de Producción</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver al Listado
+            </a>
+        </div>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> <strong>Error:</strong>
+            <ul class="mb-0">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@error.ErrorMessage</li>
+                }
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <form asp-action="Registrar" method="post" id="formRegistrar" class="needs-validation">
+        @Html.AntiForgeryToken()
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-search"></i> Seleccionar Pedido</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3 position-relative">
+                            <label asp-for="PedidoBusqueda" class="form-label">
+                                <i class="fas fa-search"></i> Buscar Pedido (por número o cliente)
+                            </label>
+                            <input asp-for="PedidoBusqueda"
+                                   id="pedidoBusqueda"
+                                   autocomplete="off"
+                                   class="form-control form-control-lg"
+                                   placeholder="Ej: #123 o nombre del cliente..." />
+                            <input type="hidden" asp-for="IdPedido" id="IdPedido" />
+                            <div id="listaSugerencias" class="list-group position-absolute w-100" style="z-index: 1000;"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="alert alert-info mb-0">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Instrucciones:</strong> Busca el pedido por número o nombre del cliente.
+                            Los platos asociados se cargarán automáticamente.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4" id="detallesCard" style="display: none;">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-utensils"></i> Platos del Pedido</h5>
+            </div>
+            <div class="card-body" id="detallesContainer">
+                @if (Model.Detalles != null && Model.Detalles.Any())
+                {
+                    <div class="row">
+                        @for (int i = 0; i < Model.Detalles.Count; i++)
+                        {
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 border-success">
+                                    <div class="card-body">
+                                        <h6 class="card-title">@Model.Detalles[i].PlatoNombre</h6>
+                                        <p class="card-text">Cantidad: <strong class="text-primary">@Model.Detalles[i].Cantidad</strong></p>
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   name="Detalles[@i].Selected"
+                                                   id="det_sel_@i"
+                                                   value="true"
+                                            @(Model.Detalles[i].Selected ? "checked" : "") />
+                                            <label class="form-check-label fw-bold" for="det_sel_@i">
+                                                Incluir en orden
+                                            </label>
+                                        </div>
+                                        <input type="hidden" name="Detalles[@i].IdDetallePedido" value="@Model.Detalles[i].IdDetallePedido" />
+                                        <input type="hidden" name="Detalles[@i].IdPlato" value="@Model.Detalles[i].IdPlato" />
+                                        <input type="hidden" name="Detalles[@i].PlatoNombre" value="@Model.Detalles[i].PlatoNombre" />
+                                        <input type="hidden" name="Detalles[@i].Cantidad" value="@Model.Detalles[i].Cantidad" />
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted text-center py-3">
+                        <i class="fas fa-search fa-2x mb-2"></i><br />
+                        Selecciona un pedido para ver sus platos
+                    </p>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-calendar-alt"></i> Información de Producción</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="FechaInicio" class="form-label">
+                            <i class="fas fa-calendar-check"></i> Fecha de Inicio
+                        </label>
+                        <input asp-for="FechaInicio" class="form-control" type="date" />
+                        <span asp-validation-for="FechaInicio" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="FechaFin" class="form-label">
+                            <i class="fas fa-calendar-times"></i> Fecha de Fin
+                        </label>
+                        <input asp-for="FechaFin" class="form-control" type="date" />
+                        <span asp-validation-for="FechaFin" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Estado" class="form-label">
+                            <i class="fas fa-tasks"></i> Estado
+                        </label>
+                        <select asp-for="Estado" class="form-select">
+                            <option value="Pendiente" selected>⏳ Pendiente</option>
+                            <option value="En Progreso">🔄 En Progreso</option>
+                            <option value="Completada">✅ Completada</option>
+                            <option value="Cancelada">❌ Cancelada</option>
+                        </select>
+                        <span asp-validation-for="Estado" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Prioridad" class="form-label">
+                            <i class="fas fa-flag"></i> Prioridad
+                        </label>
+                        <select asp-for="Prioridad" class="form-select">
+                            <option value="Baja">🟢 Baja</option>
+                            <option value="Normal" selected>🔵 Normal</option>
+                            <option value="Alta">🟡 Alta</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Observaciones" class="form-label">
+                            <i class="fas fa-comment-dots"></i> Observaciones
+                        </label>
+<textarea asp-for="Observaciones" class="form-control" rows="3" placeholder="Notas adicionales...">Sin observaciones</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mb-4">
+            <button type="submit" class="btn btn-primary btn-lg px-5">
+                <i class="fas fa-save"></i> Registrar Orden de Producción
+            </button>
+            <a asp-action="Index" class="btn btn-secondary btn-lg px-5">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Autocompletado de búsqueda de pedidos
+            $('#pedidoBusqueda').on('input', function () {
+                var query = $(this).val().trim();
+
+                if (query.length < 2) {
+                    $('#listaSugerencias').empty();
+                    $('#IdPedido').val('');
+                    $('#detallesCard').hide();
+                    return;
+                }
+
+                $.getJSON('@Url.Action("BuscarPedidos", "OrdenProduccion")', { term: query }, function (data) {
+                    var lista = '';
+                    if (data.length === 0) {
+                        lista = '<div class="list-group-item text-muted"><i class="fas fa-search"></i> No se encontraron pedidos.</div>';
+                    } else {
+                        data.forEach(function (item) {
+                            lista += `<button type="button" class="list-group-item list-group-item-action" data-id="${item.idPedido}">
+                                        <i class="fas fa-file-invoice"></i> ${item.texto}
+                                      </button>`;
+                        });
+                    }
+                    $('#listaSugerencias').html(lista);
+                });
+            });
+
+            // Seleccionar pedido
+            $('#listaSugerencias').on('click', 'button', function () {
+                var texto = $(this).text().trim();
+                var id = $(this).data('id');
+
+                $('#pedidoBusqueda').val(texto);
+                $('#IdPedido').val(id);
+                $('#listaSugerencias').empty();
+
+                // Cargar detalles del pedido
+                $.getJSON('@Url.Action("GetDetalles", "OrdenProduccion")', { pedidoId: id }, function (data) {
+                    if (!data || !data.success || !data.detalles || data.detalles.length === 0) {
+                        $('#detallesContainer').html('<p class="text-muted text-center py-3"><i class="fas fa-exclamation-circle fa-2x mb-2"></i><br />El pedido no tiene platos.</p>');
+                        $('#detallesCard').show();
+                        return;
+                    }
+
+                    var detallesHtml = '<div class="row">';
+                    data.detalles.forEach(function (item, idx) {
+                        detallesHtml += `
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100 border-success">
+                                    <div class="card-body">
+                                        <h6 class="card-title">${item.platoNombre}</h6>
+                                        <p class="card-text">Cantidad: <strong class="text-primary">${item.cantidad}</strong></p>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="det_sel_${idx}" name="Detalles[${idx}].Selected" value="true" checked />
+                                            <label class="form-check-label fw-bold" for="det_sel_${idx}">Incluir en orden</label>
+                                        </div>
+                                        <input type="hidden" name="Detalles[${idx}].IdDetallePedido" value="${item.idDetallePedido}" />
+                                        <input type="hidden" name="Detalles[${idx}].IdPlato" value="${item.idPlato}" />
+                                        <input type="hidden" name="Detalles[${idx}].PlatoNombre" value="${item.platoNombre}" />
+                                        <input type="hidden" name="Detalles[${idx}].Cantidad" value="${item.cantidad}" />
+                                    </div>
+                                </div>
+                            </div>`;
+                    });
+                    detallesHtml += '</div>';
+
+                    $('#detallesContainer').html(detallesHtml);
+                    $('#detallesCard').show();
+                });
+            });
+
+            // Cerrar sugerencias al hacer clic fuera
+            $(document).click(function (e) {
+                if (!$(e.target).closest('#pedidoBusqueda, #listaSugerencias').length) {
+                    $('#listaSugerencias').empty();
+                }
+            });
+        });
+    </script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

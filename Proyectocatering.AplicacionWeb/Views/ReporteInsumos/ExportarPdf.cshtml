@@ -1,0 +1,369 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.ReporteInsumosViewModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reporte de Insumos - PDF</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            padding: 20px;
+            background: white;
+        }
+
+        .header-pdf {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+        }
+
+            .header-pdf h1 {
+                margin: 0;
+                font-size: 24px;
+            }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            gap: 10px;
+        }
+
+        .stat-box {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: #f8f9fc;
+        }
+
+            .stat-box h3 {
+                margin: 0;
+                color: #667eea;
+                font-size: 28px;
+            }
+
+            .stat-box p {
+                margin: 5px 0 0 0;
+                color: #666;
+                font-size: 12px;
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 10px;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 10px 5px;
+            text-align: left;
+            font-weight: bold;
+            border: 1px solid #5568d3;
+        }
+
+        td {
+            padding: 8px 5px;
+            border: 1px solid #ddd;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fc;
+        }
+
+        .badge-ingreso {
+            background: #28a745;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+        }
+
+        .badge-salida {
+            background: #dc3545;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+        }
+
+        .badge-warning-custom {
+            background: #ffc107;
+            color: #000;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+        }
+
+        .alerta-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            border-radius: 5px;
+        }
+
+            .alerta-section h3 {
+                color: #856404;
+                margin-top: 0;
+            }
+
+        .text-success {
+            color: #28a745;
+        }
+
+        .text-danger {
+            color: #dc3545;
+        }
+
+        .text-muted {
+            color: #6c757d;
+        }
+
+        .font-weight-bold {
+            font-weight: bold;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .descripcion-cell {
+            max-width: 200px;
+            font-size: 9px;
+            color: #666;
+            word-wrap: break-word;
+        }
+
+        /* Estilos para impresión */
+        @@media print {
+            body {
+                padding: 10px;
+                font-size: 10px;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            table {
+                font-size: 9px;
+            }
+
+            th, td {
+                padding: 5px 3px;
+            }
+
+            .page-break {
+                page-break-after: always;
+            }
+
+            @@page {
+                margin: 1cm;
+            }
+        }
+
+        .btn-print {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <!-- Botón para imprimir (se oculta al imprimir) -->
+    <div class="no-print">
+        <button onclick="window.print()" class="btn btn-primary btn-lg btn-print">
+            <i class="fas fa-print"></i> Imprimir / Guardar como PDF
+        </button>
+    </div>
+
+    <!-- Header -->
+    <div class="header-pdf">
+        <h1><i class="fas fa-boxes"></i> REPORTE DE INSUMOS Y MOVIMIENTOS</h1>
+        <p style="margin: 10px 0 5px 0; font-size: 14px;">
+            <strong>Período:</strong> @Model.FechaDesde?.ToString("dd/MM/yyyy") - @Model.FechaHasta?.ToString("dd/MM/yyyy")
+        </p>
+        <p style="margin: 0; font-size: 12px;">
+            <strong>Generado:</strong> @DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss")
+        </p>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="stats-row">
+        <div class="stat-box">
+            <h3>@Model.TotalMovimientos</h3>
+            <p><i class="fas fa-exchange-alt"></i> Total Movimientos</p>
+        </div>
+        <div class="stat-box">
+            <h3>@Model.TotalIngresos.ToString("N2")</h3>
+            <p><i class="fas fa-arrow-down"></i> Total Ingresos</p>
+        </div>
+        <div class="stat-box">
+            <h3>@Model.TotalSalidas.ToString("N2")</h3>
+            <p><i class="fas fa-arrow-up"></i> Total Salidas</p>
+        </div>
+        <div class="stat-box">
+            <h3>@Model.InsumosConStockBajo</h3>
+            <p><i class="fas fa-exclamation-triangle"></i> Alertas Stock</p>
+        </div>
+    </div>
+
+    <!-- Alertas de Stock Bajo -->
+    @if (Model.Insumos.Any(i => i.StockBajo))
+    {
+        <div class="alerta-section">
+            <h3><i class="fas fa-exclamation-triangle"></i> ALERTAS: Insumos con Stock Bajo</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Insumo</th>
+                        <th class="text-center">Unidad</th>
+                        <th class="text-center">Stock Actual</th>
+                        <th class="text-center">Stock Mínimo</th>
+                        <th class="text-center">Déficit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var insumo in Model.Insumos.Where(i => i.StockBajo).OrderBy(i => i.StockActual))
+                    {
+                        var deficit = insumo.StockMinimo - insumo.StockActual;
+                        <tr style="background: #fff3cd;">
+                            <td class="font-weight-bold">@insumo.Nombre</td>
+                            <td class="text-center">@insumo.UnidadMedida</td>
+                            <td class="text-center text-danger font-weight-bold">@insumo.StockActual.ToString("N2")</td>
+                            <td class="text-center">@insumo.StockMinimo.ToString("N2")</td>
+                            <td class="text-center text-danger font-weight-bold">-@deficit.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <!-- Tabla de Movimientos -->
+    <h3 style="margin-top: 30px; color: #667eea;">
+        <i class="fas fa-history"></i> Historial Detallado de Movimientos
+    </h3>
+    <table>
+        <thead>
+            <tr>
+                <th class="text-center" style="width: 40px;">ID</th>
+                <th style="width: 100px;">Fecha y Hora</th>
+                <th class="text-center" style="width: 60px;">Tipo</th>
+                <th>Insumo</th>
+                <th>Empleado</th>
+                <th class="text-center" style="width: 70px;">Cantidad</th>
+                <th class="text-right" style="width: 70px;">P. Unit.</th>
+                <th class="text-right" style="width: 70px;">Total</th>
+                <th style="width: 200px;">Descripción</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var mov in Model.Movimientos)
+            {
+                <tr>
+                    <td class="text-center font-weight-bold">#@mov.IdMovimiento</td>
+                    <td>@mov.FechaMovimiento.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="text-center">
+                        @if (mov.TipoMovimiento == "Ingreso")
+                        {
+                            <span class="badge-ingreso">
+                                <i class="fas fa-arrow-down"></i> @mov.TipoMovimiento
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge-salida">
+                                <i class="fas fa-arrow-up"></i> @mov.TipoMovimiento
+                            </span>
+                        }
+                    </td>
+                    <td>
+                        <strong>@mov.Insumo</strong>
+                        @if (!string.IsNullOrEmpty(mov.UnidadMedida))
+                        {
+                            <br />
+
+                            <span class="text-muted" style="font-size: 9px;">(@mov.UnidadMedida)</span>
+                        }
+                    </td>
+                    <td>@mov.Empleado</td>
+                    <td class="text-center font-weight-bold">@mov.Cantidad.ToString("N2")</td>
+                    <td class="text-right">
+                        @if (mov.PrecioUnitario.HasValue)
+                        {
+                            <text>Bs. @mov.PrecioUnitario.Value.ToString("N2")</text>
+                        }
+                        else
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </td>
+                    <td class="text-right font-weight-bold">
+                        @if (mov.Total.HasValue)
+                        {
+                            <text>Bs. @mov.Total.Value.ToString("N2")</text>
+                        }
+                        else
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </td>
+                    <td class="descripcion-cell">
+                        @if (!string.IsNullOrEmpty(mov.Descripcion) && mov.Descripcion != "Sin descripción")
+                        {
+                            @mov.Descripcion
+                        }
+                        else
+                        {
+                            <span class="text-muted"><i>Sin descripción</i></span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- Footer -->
+    <div style="margin-top: 40px; padding-top: 20px; border-top: 2px solid #667eea; text-align: center; color: #666;">
+        <p style="margin: 0;">
+            <strong>Total de movimientos en este reporte:</strong> @Model.TotalMovimientos
+        </p>
+        <p style="margin: 5px 0 0 0; font-size: 10px;">
+            Documento generado automáticamente por el Sistema de Gestión de Catering MG
+        </p>
+    </div>
+
+    <script>
+        // Auto-abrir diálogo de impresión al cargar
+        window.onload = function() {
+            // Esperar 500ms para que se cargue todo
+            setTimeout(function() {
+                window.print();
+            }, 500);
+        };
+    </script>
+</body>
+</html>

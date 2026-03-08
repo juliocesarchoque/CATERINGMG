@@ -1,0 +1,231 @@
+﻿@model List<Proyectocatering.AplicacionWeb.Models.PedidoViewModel>
+
+@{
+    ViewData["Title"] = "Listado de Pedidos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-receipt"></i> Gestión de Pedidos</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-controller="Pedido" asp-action="Registrar" class="btn btn-success btn-lg">
+                <i class="fas fa-plus"></i> Registrar Nuevo Pedido
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width: 8%">ID Pedido</th>
+                            <th style="width: 18%">Cliente</th>
+                            <th style="width: 12%">Fecha Evento</th>
+                            <th style="width: 15%">Ubicación</th>
+                            <th style="width: 10%" class="text-center">Estado</th>
+                            <th style="width: 12%" class="text-end">Costo Total</th>
+                            <th style="width: 12%" class="text-end">Total Pagado</th>
+                            <th style="width: 13%" class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var pedido in Model)
+                            {
+                                var saldoPendiente = pedido.Total - pedido.TotalPagado;
+                                var porcentajePagado = pedido.Total > 0 ? (pedido.TotalPagado / pedido.Total) * 100 : 0;
+
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-dark">
+                                            <i class="fas fa-hashtag"></i> @pedido.IdPedido
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-user text-primary"></i>
+                                        <strong>@pedido.NombreCliente</strong>
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-calendar-alt text-info"></i>
+                                        @pedido.FechaEvento.ToString("dd/MM/yyyy")
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            <i class="fas fa-map-marker-alt"></i> @pedido.UbicacionEvento
+                                        </small>
+                                    </td>
+                                    <td class="text-center">
+                                        @switch (pedido.Estado)
+                                        {
+                                            case "Pendiente":
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="fas fa-clock"></i> Pendiente
+                                                </span>
+                                                break;
+                                            case "Confirmado":
+                                                <span class="badge bg-primary">
+                                                    <i class="fas fa-check"></i> Confirmado
+                                                </span>
+                                                break;
+                                            case "Finalizado":
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check-circle"></i> Finalizado
+                                                </span>
+                                                break;
+                                            case "Cancelado":
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-times-circle"></i> Cancelado
+                                                </span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-secondary">@pedido.Estado</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="fw-bold text-primary">
+                                            @string.Format(System.Globalization.CultureInfo.GetCultureInfo("es-BO"), "{0:C}", pedido.Total)
+                                        </div>
+                                        <small class="text-muted">Costo del pedido</small>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="fw-bold" style="color: @(pedido.TotalPagado >= pedido.Total ? "#28a745" : "#ffc107")">
+                                            @string.Format(System.Globalization.CultureInfo.GetCultureInfo("es-BO"), "{0:C}", pedido.TotalPagado)
+                                        </div>
+                                        @if (saldoPendiente > 0)
+                                        {
+                                            <small class="text-danger">
+                                                <i class="fas fa-exclamation-triangle"></i>
+                                                Pendiente: @string.Format(System.Globalization.CultureInfo.GetCultureInfo("es-BO"), "{0:C}", saldoPendiente)
+                                            </small>
+                                        }
+                                        else if (saldoPendiente == 0 && pedido.TotalPagado > 0)
+                                        {
+                                            <small class="text-success">
+                                                <i class="fas fa-check-circle"></i> Pagado completamente
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <small class="text-muted">Sin pagos</small>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <a asp-action="Detalles" asp-route-id="@pedido.IdPedido"
+                                               class="btn btn-sm btn-info" title="Ver detalles">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a asp-action="Editar" asp-route-id="@pedido.IdPedido"
+                                               class="btn btn-sm btn-warning" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <form asp-action="EliminarConfirmado" asp-route-id="@pedido.IdPedido"
+                                                  method="post" class="d-inline"
+                                                  onsubmit="return confirm('¿Estás seguro de eliminar este pedido?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-danger" title="Eliminar">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center py-5">
+                                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">No hay pedidos registrados</h5>
+                                    <a asp-action="Registrar" class="btn btn-success mt-3">
+                                        <i class="fas fa-plus"></i> Crear Primer Pedido
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        @if (Model != null && Model.Any())
+        {
+            <div class="card-footer">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <small class="text-muted">Total Pedidos</small>
+                        <h5 class="mb-0">@Model.Count</h5>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">Pendientes</small>
+                        <h5 class="mb-0 text-warning">@Model.Count(p => p.Estado == "Pendiente")</h5>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">Confirmados</small>
+                        <h5 class="mb-0 text-primary">@Model.Count(p => p.Estado == "Confirmado")</h5>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">Finalizados</small>
+                        <h5 class="mb-0 text-success">@Model.Count(p => p.Estado == "Finalizado")</h5>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .card {
+        border: none;
+        border-radius: 12px;
+    }
+
+    .table-dark th {
+        border: none;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+    }
+
+    tbody tr {
+        transition: all 0.2s ease;
+    }
+
+        tbody tr:hover {
+            background-color: rgba(0,0,0,0.02);
+            transform: scale(1.001);
+        }
+
+    .btn-group .btn {
+        margin: 0 2px;
+    }
+
+    .badge {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.7rem;
+    }
+</style>

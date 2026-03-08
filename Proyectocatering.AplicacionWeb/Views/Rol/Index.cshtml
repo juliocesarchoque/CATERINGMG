@@ -1,0 +1,65 @@
+﻿@model List<Proyectocatering.Entity.Rol>
+
+@{
+    ViewData["Title"] = "Roles";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center bg-primary">
+            <h6 class="m-0 font-weight-bold text-white">Lista de Roles</h6>
+            <a asp-controller="Rol" asp-action="Registrar" class="btn btn-success btn-sm">
+                <i class="fas fa-plus-circle"></i> Nuevo Rol
+            </a>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" width="100%">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Id</th>
+                            <th>Nombre del Rol</th>
+                            <th>Descripción</th>
+                            <th>Permisos</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var rol in Model)
+                            {
+                                <tr>
+                                    <td>@rol.IdRol</td>
+                                    <td>@rol.NombreRol</td>
+                                    <td>@rol.Descripcion</td>
+                                    <td>@rol.Permisos</td>
+                                    <td>
+                                        <a asp-controller="Rol" asp-action="Editar" asp-route-id="@rol.IdRol" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form asp-controller="Rol" asp-action="Eliminar" asp-route-id="@rol.IdRol" method="post" style="display:inline;">
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('¿Deseas eliminar este rol?');">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center">No hay roles registrados</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>

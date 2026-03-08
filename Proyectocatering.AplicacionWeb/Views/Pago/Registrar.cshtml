@@ -1,0 +1,98 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.PagoViewModel
+
+@{
+    ViewData["Title"] = "Registrar Pago";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h1 class="display-6 mb-4"><i class="fas fa-money-check-alt"></i> Registrar Pago</h1>
+<hr />
+
+<!-- Mostrar errores generales -->
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        <strong>Por favor corrija los siguientes errores:</strong>
+        @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+    </div>
+}
+
+<form asp-controller="Pago" asp-action="Registrar" method="post" class="needs-validation" novalidate>
+    @Html.AntiForgeryToken()
+    <div class="row">
+        <!-- Pedido -->
+        <div class="col-md-6 mb-3">
+            <label asp-for="IdPedido" class="form-label">Pedido</label>
+            <select asp-for="IdPedido" class="form-select" asp-items="Model.ListaPedidos" id="pedidoSelect">
+                <option value="">-- Seleccione un pedido --</option>
+            </select>
+            <span asp-validation-for="IdPedido" class="text-danger"></span>
+        </div>
+
+        <!-- Nombre Cliente (solo lectura) -->
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Cliente</label>
+            <input type="text" id="nombreCliente" class="form-control" readonly value="@Model.NombreCliente" />
+        </div>
+
+        <!-- Tipo de Pago -->
+        <div class="col-md-6 mb-3">
+            <label asp-for="IdTipoPago" class="form-label">Tipo de Pago</label>
+            <select asp-for="IdTipoPago" class="form-select" asp-items="Model.ListaTipoPago">
+                <option value="">-- Seleccione un tipo --</option>
+            </select>
+            <span asp-validation-for="IdTipoPago" class="text-danger"></span>
+        </div>
+
+        <!-- Monto -->
+        <div class="col-md-6 mb-3">
+            <label asp-for="Monto" class="form-label">Monto</label>
+            <div class="input-group">
+                <span class="input-group-text">Bs</span>
+                <input asp-for="Monto" class="form-control" type="number" step="0.01" required />
+            </div>
+            <span asp-validation-for="Monto" class="text-danger"></span>
+        </div>
+
+        <!-- Fecha de Pago -->
+        <div class="col-md-6 mb-3">
+            <label asp-for="FechaPago" class="form-label">Fecha de Pago</label>
+            <input asp-for="FechaPago" class="form-control" type="date" required />
+            <span asp-validation-for="FechaPago" class="text-danger"></span>
+        </div>
+
+        <!-- Estado -->
+        <div class="col-md-6 mb-3">
+            <label asp-for="Estado" class="form-label">Estado</label>
+            <select asp-for="Estado" class="form-select" required>
+                <option value="">-- Seleccione estado --</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="Completado">Completado</option>
+            </select>
+            <span asp-validation-for="Estado" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between mt-4">
+        <button type="submit" class="btn btn-success">
+            <i class="fas fa-save"></i> Guardar
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Cancelar
+        </a>
+    </div>
+</form>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    <script>
+        document.getElementById('pedidoSelect').addEventListener('change', function () {
+            var select = this;
+            var selectedText = select.options[select.selectedIndex].text;
+            // Asumiendo el formato "Pedido #123 - NombreCliente"
+            var nombreCliente = selectedText.split(' - ')[1] || '';
+            document.getElementById('nombreCliente').value = nombreCliente;
+        });
+    </script>
+}

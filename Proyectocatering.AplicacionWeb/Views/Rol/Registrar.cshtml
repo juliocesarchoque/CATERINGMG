@@ -1,0 +1,53 @@
+﻿@model Proyectocatering.Entity.Rol
+
+@{
+    ViewData["Title"] = "Registrar Rol";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string[] permisosDisponibles = { "Pedidos", "Producción", "Reportes", "Configuración" };
+}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-success text-white">
+            <h5 class="m-0">Registrar Nuevo Rol</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Registrar" asp-controller="Rol" method="post">
+                <div class="form-group">
+                    <label for="NombreRol">Nombre del Rol</label>
+                    <input asp-for="NombreRol" class="form-control" />
+                    <span asp-validation-for="NombreRol" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="Descripcion">Descripción</label>
+                    <textarea asp-for="Descripcion" class="form-control"></textarea>
+                    <span asp-validation-for="Descripcion" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Permisos</label>
+                    <div>
+                        @foreach (var permiso in permisosDisponibles)
+                        {
+                            <div class="form-check form-check-inline">
+                                <input type="checkbox" class="form-check-input" name="PermisosSeleccionados" value="@permiso" id="@permiso" />
+                                <label class="form-check-label" for="@permiso">@permiso</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Guardar
+                </button>
+                <a asp-action="Index" asp-controller="Rol" class="btn btn-secondary">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

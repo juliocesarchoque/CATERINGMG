@@ -1,0 +1,32 @@
+# Build folders
+[Bb]in/
+[Oo]bj/
+
+# User-specific files
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+
+# CRITICAL - Never upload these files
+appsettings.json
+appsettings.Development.json
+appsettings.Production.json
+appsettings.*.json
+connectionStrings.json
+secrets.json
+
+# Visual Studio
+.vs/
+*.userprefs
+
+# Logs and temporary files
+*.log
+*.htm
+wwwroot/pdf/*.pdf
+wwwroot/pdf/*.html
+
+# Database files
+*.mdf
+*.ldf
+*.bak

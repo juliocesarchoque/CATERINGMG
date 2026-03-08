@@ -1,0 +1,369 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.ReporteFinancieroViewModel
+@{
+    ViewData["Title"] = "Reporte Financiero";
+}
+
+<style>
+    .stat-card {
+        transition: transform 0.2s;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .table-responsive {
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .badge-custom {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+    }
+
+    .header-reporte {
+        background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+    }
+
+    .table thead th {
+        background-color: #f8f9fc;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+    }
+
+    .card-header-custom {
+        background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%);
+        color: white;
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Header del Reporte -->
+    <div class="header-reporte">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="mb-2"><i class="fas fa-chart-line"></i> Reporte Financiero</h1>
+                <p class="mb-0 opacity-75">Sistema de Control de Ingresos y Pagos</p>
+            </div>
+            <div class="col-md-4 text-right">
+                <h5 class="mb-0">Fecha: @DateTime.Now.ToString("dd/MM/yyyy")</h5>
+                <small>Hora: @DateTime.Now.ToString("HH:mm")</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card shadow mb-4">
+        <div class="card-header card-header-custom">
+            <h6 class="m-0 font-weight-bold"><i class="fas fa-filter"></i> Filtros de Búsqueda</h6>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="Index">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="FechaDesde" class="font-weight-bold">
+                                <i class="far fa-calendar-alt"></i> Fecha Desde
+                            </label>
+                            <input type="date" asp-for="FechaDesde" class="form-control form-control-lg" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="FechaHasta" class="font-weight-bold">
+                                <i class="far fa-calendar-alt"></i> Fecha Hasta
+                            </label>
+                            <input type="date" asp-for="FechaHasta" class="form-control form-control-lg" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="IdTipoPago" class="font-weight-bold">
+                                <i class="fas fa-credit-card"></i> Tipo de Pago
+                            </label>
+                            <select asp-for="IdTipoPago" class="form-control form-control-lg">
+                                <option value="">Todos los tipos</option>
+                                @foreach (var tipo in ViewBag.TiposPago)
+                                {
+                                    <option value="@tipo.IdTipoPago">@tipo.Nombre</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="Estado" class="font-weight-bold">
+                                <i class="fas fa-flag"></i> Estado
+                            </label>
+                            <select asp-for="Estado" class="form-control form-control-lg">
+                                <option value="">Todos los estados</option>
+                                @foreach (var estado in ViewBag.Estados)
+                                {
+                                    <option value="@estado">@estado</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <button type="submit" class="btn btn-success btn-lg mr-2">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                        <a asp-action="ExportarExcel"
+                           asp-route-fechaDesde="@Model.FechaDesde"
+                           asp-route-fechaHasta="@Model.FechaHasta"
+                           asp-route-idTipoPago="@Model.IdTipoPago"
+                           asp-route-estado="@Model.Estado"
+                           class="btn btn-success btn-lg mr-2">
+                            <i class="fas fa-file-excel"></i> Exportar CSV
+                        </a>
+                        <a asp-action="ExportarPdf"
+                           asp-route-fechaDesde="@Model.FechaDesde"
+                           asp-route-fechaHasta="@Model.FechaHasta"
+                           asp-route-idTipoPago="@Model.IdTipoPago"
+                           asp-route-estado="@Model.Estado"
+                           class="btn btn-danger btn-lg"
+                           target="_blank">
+                            <i class="fas fa-file-pdf"></i> Exportar PDF
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow stat-card h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Total Ingresos
+                            </div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">Bs. @Model.TotalIngresos.ToString("N2")</div>
+                            <small class="text-muted">completados</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-3x text-success opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow stat-card h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Total Pendiente
+                            </div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">Bs. @Model.TotalPendiente.ToString("N2")</div>
+                            <small class="text-muted">por cobrar</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-3x text-warning opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow stat-card h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Total Pagos
+                            </div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">@Model.TotalPagos</div>
+                            <small class="text-muted">transacciones</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-receipt fa-3x text-info opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow stat-card h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Métodos de Pago
+                            </div>
+                            <div class="h6 mb-0 font-weight-bold text-gray-800">
+                                @foreach (var item in Model.IngresosPorTipoPago.Take(3))
+                                {
+                                    <div class="small text-truncate">@item.Key: Bs. @item.Value.ToString("N0")</div>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-credit-card fa-3x text-primary opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ingresos por Tipo de Pago -->
+    @if (Model.IngresosPorTipoPago.Any())
+    {
+        <div class="card shadow mb-4">
+            <div class="card-header card-header-custom">
+                <h6 class="m-0 font-weight-bold">
+                    <i class="fas fa-chart-pie"></i> Distribución de Ingresos por Tipo de Pago
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-credit-card"></i> Tipo de Pago</th>
+                                <th class="text-right"><i class="fas fa-dollar-sign"></i> Total</th>
+                                <th>Porcentaje</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.IngresosPorTipoPago.OrderByDescending(x => x.Value))
+                            {
+                                var porcentaje = Model.TotalIngresos > 0 ? (item.Value / Model.TotalIngresos * 100) : 0;
+                                <tr>
+                                    <td><span class="badge badge-primary badge-custom">@item.Key</span></td>
+                                    <td class="text-right"><strong>Bs. @item.Value.ToString("N2")</strong></td>
+                                    <td>
+                                        <div class="progress">
+                                            <div class="progress-bar bg-success" role="progressbar"
+                                                 style="width: @porcentaje.ToString("F0")%"
+                                                 aria-valuenow="@porcentaje" aria-valuemin="0" aria-valuemax="100">
+                                                @porcentaje.ToString("F1")%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="bg-light">
+                            <tr class="font-weight-bold">
+                                <td>TOTAL GENERAL</td>
+                                <td class="text-right text-success">Bs. @Model.TotalIngresos.ToString("N2")</td>
+                                <td>100.0%</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Tabla de Pagos -->
+    <div class="card shadow mb-4">
+        <div class="card-header card-header-custom">
+            <h6 class="m-0 font-weight-bold">
+                <i class="fas fa-list"></i> Historial Detallado de Pagos
+            </h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th class="text-center">ID</th>
+                            <th class="text-center">Pedido</th>
+                            <th><i class="fas fa-user"></i> Cliente</th>
+                            <th class="text-right"><i class="fas fa-dollar-sign"></i> Monto</th>
+                            <th><i class="far fa-calendar-alt"></i> Fecha Pago</th>
+                            <th><i class="fas fa-credit-card"></i> Tipo Pago</th>
+                            <th class="text-center"><i class="fas fa-flag"></i> Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var pago in Model.Pagos)
+                        {
+                            <tr>
+                                <td class="text-center font-weight-bold">#@pago.IdPago</td>
+                                <td class="text-center">
+                                    <span class="badge badge-secondary badge-custom">@pago.IdPedido</span>
+                                </td>
+                                <td>
+                                    <i class="fas fa-user-circle text-muted"></i> @pago.Cliente
+                                </td>
+                                <td class="text-right">
+                                    <strong class="text-success">Bs. @pago.Monto.ToString("N2")</strong>
+                                </td>
+                                <td>
+                                    <i class="far fa-clock text-muted"></i>
+                                    @pago.FechaPago.ToString("dd/MM/yyyy HH:mm")
+                                </td>
+                                <td>
+                                    <span class="badge badge-primary badge-custom">@pago.TipoPago</span>
+                                </td>
+                                <td class="text-center">
+                                    @if (pago.Estado == "Completado")
+                                    {
+                                        <span class="badge badge-success badge-custom">
+                                            <i class="fas fa-check-circle"></i> @pago.Estado
+                                        </span>
+                                    }
+                                    else if (pago.Estado == "Pendiente")
+                                    {
+                                        <span class="badge badge-warning badge-custom">
+                                            <i class="fas fa-clock"></i> @pago.Estado
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-danger badge-custom">
+                                            <i class="fas fa-times-circle"></i> @pago.Estado
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="bg-light">
+                        <tr class="font-weight-bold">
+                            <td colspan="3" class="text-right">TOTAL:</td>
+                            <td class="text-right text-success">Bs. @Model.Pagos.Sum(p => p.Monto).ToString("N2")</td>
+                            <td colspan="3"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#dataTable').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/Spanish.json"
+                },
+                "order": [[4, "desc"]],
+                "pageLength": 25,
+                "responsive": true,
+                "dom": '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>rtip'
+            });
+        });
+    </script>
+}

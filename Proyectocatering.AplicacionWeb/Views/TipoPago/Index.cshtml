@@ -1,0 +1,46 @@
+﻿@model List<Proyectocatering.AplicacionWeb.Models.TipoPagoViewModel>
+
+@{
+    ViewData["Title"] = "Tipos de Pago";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2 class="mb-4">Listado de Tipos de Pago</h2>
+
+<div class="mb-3">
+    <a asp-action="Registrar" class="btn btn-success">
+        <i class="fas fa-plus"></i> Registrar Tipo de Pago
+    </a>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Nombre</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Nombre</td>
+                    <td>
+                        <a asp-action="Editar" asp-route-id="@item.IdTipoPago" class="btn btn-sm btn-warning">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a asp-action="Eliminar" asp-route-id="@item.IdTipoPago" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar este tipo de pago?');">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr><td colspan="2" class="text-center">No hay tipos de pago registrados.</td></tr>
+        }
+    </tbody>
+</table>

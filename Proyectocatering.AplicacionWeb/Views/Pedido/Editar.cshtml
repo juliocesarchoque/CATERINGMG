@@ -1,0 +1,394 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.PedidoViewModel
+
+@{
+    ViewData["Title"] = "Editar Pedido";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="fw-bold">
+                <i class="fas fa-edit text-primary me-2"></i>Editar Pedido #@Model.IdPedido
+            </h2>
+            <p class="text-muted">Modifica los datos del pedido y ajusta los platos según necesites</p>
+        </div>
+    </div>
+
+    <form asp-action="Editar" method="post" class="needs-validation" novalidate id="formEditar">
+        <input type="hidden" asp-for="IdPedido" />
+
+        <!-- Información del Pedido -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Información General</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="IdCliente" class="form-label fw-semibold">
+                            <i class="fas fa-user me-1"></i>Cliente
+                        </label>
+                        <select asp-for="IdCliente" asp-items="Model.ListaClientes" class="form-select form-select-lg" required>
+                            <option value="">-- Seleccione un cliente --</option>
+                        </select>
+                        <span asp-validation-for="IdCliente" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="FechaEvento" class="form-label fw-semibold">
+                            <i class="fas fa-calendar-alt me-1"></i>Fecha del Evento
+                        </label>
+                        <input asp-for="FechaEvento" class="form-control form-control-lg" type="date" required />
+                        <span asp-validation-for="FechaEvento" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="UbicacionEvento" class="form-label fw-semibold">
+                            <i class="fas fa-map-marker-alt me-1"></i>Ubicación del Evento
+                        </label>
+                        <input asp-for="UbicacionEvento" class="form-control" placeholder="Ej: Salón Los Jardines" />
+                        <span asp-validation-for="UbicacionEvento" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Estado" class="form-label fw-semibold">
+                            <i class="fas fa-flag me-1"></i>Estado
+                        </label>
+                        <select asp-for="Estado" class="form-select" required>
+                            <option value="">-- Seleccione estado --</option>
+                            <option value="Pendiente">🟡 Pendiente</option>
+                            <option value="Confirmado">🟢 Confirmado</option>
+                            <option value="Finalizado">✅ Finalizado</option>
+                            <option value="Cancelado">🔴 Cancelado</option>
+                        </select>
+                        <span asp-validation-for="Estado" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Observaciones" class="form-label fw-semibold">
+                            <i class="fas fa-comment-dots me-1"></i>Observaciones
+                        </label>
+                        <textarea asp-for="Observaciones" class="form-control" rows="3"
+                                  placeholder="Observaciones adicionales sobre el pedido..."></textarea>
+                        <span asp-validation-for="Observaciones" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detalle de Platos - UI MEJORADA -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-utensils me-2"></i>Platos del Pedido</h5>
+                <button type="button" class="btn btn-light btn-sm" onclick="agregarFila()">
+                    <i class="fas fa-plus me-1"></i>Agregar Plato
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="listaPlatos">
+                    @for (var i = 0; i < Model.Detalles.Count; i++)
+                    {
+                        <div class="card mb-3 border-start border-4 border-success plato-item" data-index="@i">
+                            <div class="card-body">
+                                <input type="hidden" name="Detalles[@i].IdDetallePedido" value="@Model.Detalles[i].IdDetallePedido" />
+
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-md-5">
+                                        <label class="form-label small fw-semibold text-muted">Plato</label>
+                                        <select name="Detalles[@i].IdPlato"
+                                                class="form-select form-select-sm plato-select"
+                                                data-index="@i"
+                                                required>
+                                            <option value="">-- Seleccione --</option>
+                                            @foreach (var plato in Model.ListaPlatos)
+                                            {
+                                                <option value="@plato.Value"
+                                                        selected="@(plato.Value == Model.Detalles[i].IdPlato.ToString())">
+                                                    @plato.Text
+                                                </option>
+                                            }
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label small fw-semibold text-muted">Cantidad</label>
+                                        <input name="Detalles[@i].Cantidad"
+                                               type="number"
+                                               min="1"
+                                               value="@Model.Detalles[i].Cantidad"
+                                               class="form-control form-control-sm text-center cantidad fw-bold"
+                                               required />
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label small fw-semibold text-muted">Precio Unit.</label>
+                                        <input name="Detalles[@i].PrecioUnitario"
+                                               type="number"
+                                               step="0.01"
+                                               value="@Model.Detalles[i].PrecioUnitario"
+                                               class="form-control form-control-sm precio"
+                                               readonly />
+                                    </div>
+
+                                    <div class="col-md-2">
+                                        <label class="form-label small fw-semibold text-muted">Subtotal</label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" class="form-control subtotal-item fw-bold"
+                                                   value="@Model.Detalles[i].Subtotal.ToString("F2")"
+                                                   readonly />
+                                            <span class="input-group-text">Bs</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-1 text-center">
+                                        <label class="form-label small text-white">.</label>
+                                        <button type="button"
+                                                class="btn btn-danger btn-sm w-100"
+                                                onclick="eliminarFila(this)"
+                                                title="Eliminar plato">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="alert alert-info d-none" id="alertSinPlatos">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No hay platos agregados. Haz clic en "Agregar Plato" para comenzar.
+                </div>
+
+                <hr class="my-4">
+
+                <div class="row">
+                    <div class="col-md-8 offset-md-4">
+                        <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                            <h5 class="mb-0 fw-bold">Total del Pedido:</h5>
+                            <h4 class="mb-0 text-success fw-bold" id="totalPedido">0.00 Bs</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="hidden" asp-for="Total" id="Total" />
+            </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-save me-2"></i>Actualizar Pedido
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        var preciosPlatos = @Html.Raw(Json.Serialize(Model.PreciosPlatos));
+        var contadorFilas = @Model.Detalles.Count;
+
+        // ========== FUNCIÓN PARA ACTUALIZAR TOTAL ==========
+        function actualizarTotal() {
+            let total = 0;
+            $('.plato-item').each(function () {
+                const cantidad = parseFloat($(this).find('.cantidad').val()) || 0;
+                const precio = parseFloat($(this).find('.precio').val()) || 0;
+                const subtotal = cantidad * precio;
+
+                $(this).find('.subtotal-item').val(subtotal.toFixed(2));
+                total += subtotal;
+            });
+
+            $('#totalPedido').text(total.toFixed(2) + ' Bs');
+            $('#Total').val(total.toFixed(2));
+
+            // Mostrar alerta si no hay platos
+            if ($('.plato-item').length === 0) {
+                $('#alertSinPlatos').removeClass('d-none');
+            } else {
+                $('#alertSinPlatos').addClass('d-none');
+            }
+        }
+
+        // ========== FUNCIÓN PARA AGREGAR FILA ==========
+        function agregarFila() {
+            let opciones = '<option value="">-- Seleccione --</option>';
+        @foreach (var item in Model.ListaPlatos)
+        {
+            @:opciones += `<option value="@item.Value">@item.Text</option>`;
+        }
+
+            const nuevaFila = `
+                <div class="card mb-3 border-start border-4 border-success plato-item" data-index="${contadorFilas}">
+                    <div class="card-body">
+                        <input type="hidden" name="Detalles[${contadorFilas}].IdDetallePedido" value="0" />
+
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-5">
+                                <label class="form-label small fw-semibold text-muted">Plato</label>
+                                <select name="Detalles[${contadorFilas}].IdPlato"
+                                        class="form-select form-select-sm plato-select"
+                                        data-index="${contadorFilas}"
+                                        required>
+                                    ${opciones}
+                                </select>
+                            </div>
+
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold text-muted">Cantidad</label>
+                                <input name="Detalles[${contadorFilas}].Cantidad"
+                                       type="number"
+                                       min="1"
+                                       value="1"
+                                       class="form-control form-control-sm text-center cantidad fw-bold"
+                                       required />
+                            </div>
+
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold text-muted">Precio Unit.</label>
+                                <input name="Detalles[${contadorFilas}].PrecioUnitario"
+                                       type="number"
+                                       step="0.01"
+                                       class="form-control form-control-sm precio"
+                                       readonly />
+                            </div>
+
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold text-muted">Subtotal</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" class="form-control subtotal-item fw-bold"
+                                           value="0.00" readonly />
+                                    <span class="input-group-text">Bs</span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-1 text-center">
+                                <label class="form-label small text-white">.</label>
+                                <button type="button"
+                                        class="btn btn-danger btn-sm w-100"
+                                        onclick="eliminarFila(this)"
+                                        title="Eliminar plato">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+
+            $('#listaPlatos').append(nuevaFila);
+            contadorFilas++;
+            asignarEventos();
+            actualizarTotal();
+        }
+
+        // ========== FUNCIÓN PARA ELIMINAR FILA ==========
+        function eliminarFila(boton) {
+            if ($('.plato-item').length > 1) {
+                $(boton).closest('.plato-item').remove();
+                reindexarFilas();
+                actualizarTotal();
+            } else {
+                alert('⚠️ Debe mantener al menos un plato en el pedido');
+            }
+        }
+
+        // ========== FUNCIÓN PARA REINDEXAR (CORREGIDA) ==========
+        function reindexarFilas() {
+            contadorFilas = 0;
+            $('.plato-item').each(function (index) {
+                $(this).attr('data-index', index);
+
+                // Actualizar todos los campos con el nuevo índice
+                $(this).find('input[type="hidden"]').attr('name', `Detalles[${index}].IdDetallePedido`);
+                $(this).find('.plato-select').attr('name', `Detalles[${index}].IdPlato`).attr('data-index', index);
+                $(this).find('.cantidad').attr('name', `Detalles[${index}].Cantidad`);
+                $(this).find('.precio').attr('name', `Detalles[${index}].PrecioUnitario`);
+
+                contadorFilas++;
+            });
+        }
+
+        // ========== ASIGNAR EVENTOS ==========
+        function asignarEventos() {
+            // Evento al cambiar plato
+            $('.plato-select').off('change').on('change', function () {
+                const platoId = parseInt($(this).val());
+                if (platoId && preciosPlatos[platoId]) {
+                    $(this).closest('.plato-item').find('.precio').val(preciosPlatos[platoId].toFixed(2));
+                } else {
+                    $(this).closest('.plato-item').find('.precio').val('0.00');
+                }
+                actualizarTotal();
+            });
+
+            // Evento al cambiar cantidad
+            $('.cantidad, .precio').off('input').on('input', actualizarTotal);
+
+            // Cargar precios existentes
+            $('.plato-select').each(function () {
+                const platoId = parseInt($(this).val());
+                if (platoId && preciosPlatos[platoId]) {
+                    $(this).closest('.plato-item').find('.precio').val(preciosPlatos[platoId].toFixed(2));
+                }
+            });
+        }
+
+        // ========== INICIALIZAR AL CARGAR ==========
+        $(document).ready(function () {
+            asignarEventos();
+            actualizarTotal();
+
+            // Validación antes de enviar
+            $('#formEditar').on('submit', function (e) {
+                if ($('.plato-item').length === 0) {
+                    e.preventDefault();
+                    alert('⚠️ Debe agregar al menos un plato al pedido');
+                    return false;
+                }
+
+                let valido = true;
+                $('.plato-select').each(function () {
+                    if (!$(this).val()) {
+                        valido = false;
+                        $(this).addClass('is-invalid');
+                    }
+                });
+
+                if (!valido) {
+                    e.preventDefault();
+                    alert('⚠️ Debe seleccionar un plato en todas las filas');
+                    return false;
+                }
+            });
+        });
+    </script>
+
+    <style>
+        .plato-item {
+            transition: all 0.3s ease;
+        }
+
+            .plato-item:hover {
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                transform: translateY(-2px);
+            }
+
+        .form-select-sm, .form-control-sm {
+            font-size: 0.875rem;
+        }
+
+        #totalPedido {
+            font-size: 1.5rem;
+        }
+    </style>
+}

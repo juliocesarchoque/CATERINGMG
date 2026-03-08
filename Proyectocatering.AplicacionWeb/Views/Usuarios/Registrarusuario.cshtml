@@ -1,0 +1,120 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.UsuarioViewModel
+
+@{
+    ViewData["Title"] = "Registrar Usuario";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <h1 class="h3 mb-4 text-gray-800">Registrar Nuevo Usuario</h1>
+
+    <form asp-action="Registrarusuario" asp-controller="Usuarios" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="row">
+            <div class="col-md-6">
+                <!-- Empleado -->
+                <div class="form-group">
+                    <label asp-for="IdEmpleado"></label>
+                    <select asp-for="IdEmpleado" asp-items="Model.ListaEmpleados" class="form-control">
+                        <option value="">Seleccione un empleado</option>
+                    </select>
+                    <span asp-validation-for="IdEmpleado" class="text-danger"></span>
+                </div>
+
+                <!-- NombreUsuario -->
+                <div class="form-group">
+                    <label asp-for="NombreUsuario"></label>
+                    <input asp-for="NombreUsuario" class="form-control" />
+                    <span asp-validation-for="NombreUsuario" class="text-danger"></span>
+                </div>
+
+                <!-- Contraseña -->
+                <div class="form-group">
+                    <label asp-for="Contraseña"></label>
+                    <input asp-for="Contraseña" type="password" class="form-control" />
+                    <span asp-validation-for="Contraseña" class="text-danger"></span>
+                </div>
+
+                <!-- Correo -->
+                <div class="form-group">
+                    <label asp-for="Correo"></label>
+                    <input asp-for="Correo" class="form-control" />
+                    <span asp-validation-for="Correo" class="text-danger"></span>
+                </div>
+
+                <!-- Telefono -->
+                <div class="form-group">
+                    <label asp-for="Telefono"></label>
+                    <input asp-for="Telefono" class="form-control" />
+                    <span asp-validation-for="Telefono" class="text-danger"></span>
+                </div>
+
+                <!-- Rol -->
+                <div class="form-group">
+                    <label asp-for="IdRol"></label>
+                    <select asp-for="IdRol" asp-items="Model.ListaRoles" class="form-control">
+                        <option value="">Seleccione un rol</option>
+                    </select>
+                    <span asp-validation-for="IdRol" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <!-- Estado -->
+                <div class="form-group">
+                    <label asp-for="Estado"></label>
+                    <select asp-for="Estado" class="form-control">
+                        <option value="true">Activo</option>
+                        <option value="false">No Activo</option>
+                    </select>
+                    <span asp-validation-for="Estado" class="text-danger"></span>
+                </div>
+
+                <!-- En la vista: comenta este bloque -->
+                <!--
+                <div class="form-group">
+                    <label asp-for="Foto"></label>
+                    <input asp-for="Foto" type="file" class="form-control" />
+                    <span asp-validation-for="Foto" class="text-danger"></span>
+                </div>
+                -->
+                <!-- Vista previa 
+                <div class="form-group text-center">
+                    <label>Vista Previa</label><br />
+                    <img id="vistaPrevia" src="#" class="img-thumbnail" style="max-width: 250px;" alt="Vista previa de la foto" />
+                </div>
+                -->
+            </div>
+        </div>
+
+        <!-- Botones -->
+        <div class="text-right">
+            <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Guardar Usuario</button>
+            <a asp-controller="Usuarios" asp-action="Index" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<!-- jQuery (necesario para la validación) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- jQuery Validation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+
+<!-- jQuery Validation Unobtrusive -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+    // Vista previa imagen
+    document.getElementById('Foto').addEventListener('change', function (event) {
+        const [file] = event.target.files;
+        if (file) {
+            const preview = document.getElementById('vistaPrevia');
+            preview.src = URL.createObjectURL(file);
+        }
+    });
+</script>
+}
+

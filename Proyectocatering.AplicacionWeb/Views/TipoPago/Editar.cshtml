@@ -1,0 +1,27 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.TipoPagoViewModel
+
+@{
+    ViewData["Title"] = "Editar Tipo de Pago";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2 class="mb-4">Editar Tipo de Pago</h2>
+
+<form asp-action="Editar" method="post" class="needs-validation" novalidate>
+    <input type="hidden" asp-for="IdTipoPago" />
+
+    <div class="mb-3">
+        <label asp-for="Nombre" class="form-label">Nombre</label>
+        <input asp-for="Nombre" class="form-control" required />
+        <span asp-validation-for="Nombre" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-warning"><i class="fas fa-save"></i> Actualizar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

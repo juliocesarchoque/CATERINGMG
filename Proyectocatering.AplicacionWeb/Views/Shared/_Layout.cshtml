@@ -1,0 +1,429 @@
+﻿@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>@ViewData["Title"] - Catering MG</title>
+
+    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css" />
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet" />
+    <link href="~/css/sb-admin-2.min.css" rel="stylesheet" />
+
+    <style>
+        /* ============================================================
+               TIPOGRAFÍA GENERAL
+            ============================================================ */
+        body {
+            font-size: 16px !important;
+        }
+
+        h1 {
+            font-size: 28px !important;
+        }
+
+        h2 {
+            font-size: 24px !important;
+        }
+
+        h3 {
+            font-size: 20px !important;
+        }
+
+        h4 {
+            font-size: 18px !important;
+        }
+
+        h5 {
+            font-size: 16px !important;
+        }
+
+        /* ============================================================
+               SIDEBAR
+            ============================================================ */
+        .sidebar .nav-link {
+            font-size: 16px !important;
+            padding: 1.25rem 1.25rem !important;
+        }
+
+        .sidebar-heading {
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            padding: 1rem 1.25rem !important;
+        }
+
+        .sidebar-brand-text {
+            font-size: 22px !important;
+            font-weight: 700 !important;
+        }
+
+        /* Evita que los textos largos en submenús se corten */
+        .sidebar .collapse-inner {
+            min-width: 15rem !important;
+        }
+
+        .collapse-item {
+            font-size: 15px !important;
+            padding: 0.75rem 2rem !important;
+            white-space: nowrap !important; /* Evita saltos en textos largos */
+        }
+
+        /* ============================================================
+               TOPBAR
+            ============================================================ */
+        .topbar .nav-link {
+            font-size: 15px !important;
+        }
+
+        .text-gray-600.small {
+            font-size: 15px !important;
+        }
+
+        .text-muted {
+            font-size: 14px !important;
+        }
+
+        /* ============================================================
+               FORMULARIOS
+            ============================================================ */
+        .form-control,
+        .form-select {
+            font-size: 15px !important;
+            padding: 0.75rem !important;
+            height: auto !important;
+            line-height: normal !important;
+        }
+
+        .form-inline .form-control,
+        .form-inline .form-select,
+        .form-inline .btn {
+            height: auto !important;
+            line-height: normal !important;
+        }
+
+        .form-inline label {
+            white-space: nowrap !important;
+        }
+
+        label {
+            font-size: 15px !important;
+            font-weight: 500 !important;
+        }
+
+        /* ============================================================
+               BOTONES
+            ============================================================ */
+        .btn {
+            font-size: 15px !important;
+            padding: 0.6rem 1.2rem !important;
+        }
+
+        .btn-sm {
+            font-size: 14px !important;
+            padding: 0.5rem 1rem !important;
+        }
+
+        /* ============================================================
+               DROPDOWNS
+            ============================================================ */
+        .dropdown-item {
+            font-size: 15px !important;
+            padding: 0.75rem 1.5rem !important;
+            white-space: nowrap !important; /* evita cortes */
+        }
+
+        /* ============================================================
+               MODALES
+            ============================================================ */
+        .modal-title {
+            font-size: 18px !important;
+            font-weight: 600 !important;
+        }
+
+        .modal-body {
+            font-size: 16px !important;
+            padding: 1.5rem !important;
+        }
+
+        .modal-header,
+        .modal-footer {
+            padding: 1.5rem !important;
+        }
+
+        /* ============================================================
+               CONTENIDO PRINCIPAL
+            ============================================================ */
+        .container-fluid {
+            font-size: 16px !important;
+            padding: 2rem !important;
+        }
+
+        /* ============================================================
+               TABLAS
+            ============================================================ */
+        table {
+            font-size: 15px !important;
+        }
+
+        th {
+            font-size: 16px !important;
+            font-weight: 600 !important;
+            padding: 1rem !important;
+        }
+
+        td {
+            padding: 1rem !important;
+        }
+
+        /* ============================================================
+               FOOTER
+            ============================================================ */
+        footer {
+            font-size: 15px !important;
+        }
+    </style>
+
+
+    @await RenderSectionAsync("Estilos", required: false)
+</head>
+<body id="page-top">
+
+    @{
+        var rolUsuario = User.FindFirst(ClaimTypes.Role)?.Value ?? "";
+        var permisos = User.FindFirst("Permisos")?.Value ?? "";
+        var permisosLista = permisos.Split(',').Select(p => p.Trim()).ToList();
+
+        // Determinar permisos
+        bool esAdmin = rolUsuario == "Administrador";
+        bool esCajero = rolUsuario == "Cajero";
+        bool esEmpleado = rolUsuario == "Empleado";
+
+        bool puedeVerPedidos = permisosLista.Contains("Pedidos") || esAdmin;
+        bool puedeVerProduccion = (permisosLista.Contains("Producción") || esAdmin) && !esCajero; bool puedeVerReportes = permisosLista.Contains("Reportes") || esAdmin;
+        bool puedeVerConfiguracion = permisosLista.Contains("Configuración") || esAdmin;
+    }
+
+    <div id="wrapper">
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="@Url.Action("Index", "Dashboard")">
+                <div class="sidebar-brand-icon rotate-n-15">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <div class="sidebar-brand-text mx-3">Catering MG</div>
+            </a>
+
+            <hr class="sidebar-divider my-0" />
+
+            <li class="nav-item">
+                <a class="nav-link" href="@Url.Action("Index", "Dashboard")">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <hr class="sidebar-divider" />
+            <div class="sidebar-heading">Módulos</div>
+
+            @if (esAdmin)
+            {
+                <li class="nav-item">
+                    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseAdmin">
+                        <i class="fas fa-user-cog"></i>
+                        <span>Administración</span>
+                    </a>
+                    <div id="collapseAdmin" class="collapse" data-parent="#accordionSidebar">
+                        <div class="bg-white py-2 collapse-inner rounded">
+                            <a class="collapse-item" href="@Url.Action("Index", "Usuarios")">Gestionar Usuario</a>
+                            <a class="collapse-item" href="@Url.Action("Index", "Rol")">Gestionar Rol</a>
+                            <a class="collapse-item" href="@Url.Action("Index", "Empleado")">Gestionar Empleado</a>
+                            <a class="collapse-item" href="@Url.Action("Index", "Bitacora")">Consultar Bitácora</a>
+                        </div>
+                    </div>
+                </li>
+            }
+
+            @if (puedeVerConfiguracion)
+            {
+                <li class="nav-item">
+                    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseConfig">
+                        <i class="fas fa-cogs"></i>
+                        <span>Configuración</span>
+                    </a>
+                    <div id="collapseConfig" class="collapse" data-parent="#accordionSidebar">
+                        <div class="bg-white py-2 collapse-inner rounded">
+                            <a class="collapse-item" href="@Url.Action("Index", "Plato")">Gestionar Plato</a>
+                            <a class="collapse-item" href="@Url.Action("Index", "TipoPlato")">Gestionar Tipo de Plato</a>
+                        </div>
+                    </div>
+                </li>
+            }
+
+            @if (puedeVerPedidos)
+            {
+                <li class="nav-item">
+                    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePedidos">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Pedidos</span>
+                    </a>
+                    <div id="collapsePedidos" class="collapse" data-parent="#accordionSidebar">
+                        <div class="bg-white py-2 collapse-inner rounded">
+                            <a class="collapse-item" href="@Url.Action("Index", "Pedido")">Gestionar Pedido</a>
+                            <a class="collapse-item" href="@Url.Action("Index", "Cliente")">Gestionar Cliente</a>
+                            <a class="collapse-item" href="@Url.Action("Index", "Pago")">Gestionar Pago</a>
+                            @if (esAdmin)
+                            {
+                                <a class="collapse-item" href="@Url.Action("Index", "TipoPago")">Gestionar Tipo-Pago</a>
+                            }
+                        </div>
+                    </div>
+                </li>
+            }
+
+            @if (puedeVerProduccion)
+            {
+                <li class="nav-item">
+                    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseProduccion">
+                        <i class="fas fa-warehouse"></i>
+                        <span>Producción</span>
+                    </a>
+                    <div id="collapseProduccion" class="collapse" data-parent="#accordionSidebar">
+                        <div class="bg-white py-2 collapse-inner rounded">
+                            <a class="collapse-item" href="@Url.Action("Index", "Insumo")">Gestionar Insumos</a>
+                            <a class="collapse-item" href="@Url.Action("Index", "OrdenProduccion")">Gestionar Producción</a>
+                            <a class="collapse-item" href="@Url.Action("Index", "Receta")">Gestionar Recetas</a>
+                            @if (esAdmin)
+                            {
+                                <a class="collapse-item" href="@Url.Action("Index", "RecetaInsumo")">Asignar Insumos a Receta</a>
+                            }
+                        </div>
+                    </div>
+                </li>
+            }
+
+            @if (puedeVerReportes || puedeVerPedidos || puedeVerProduccion)
+            {
+                <li class="nav-item">
+                    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseReportes">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Reportes</span>
+                    </a>
+                    <div id="collapseReportes" class="collapse" data-parent="#accordionSidebar">
+                        <div class="bg-white py-2 collapse-inner rounded">
+                            @if (esAdmin || esCajero)
+                            {
+                                <a class="collapse-item" href="@Url.Action("Index", "ReportePedidos")">Reportes de Pedidos</a>
+                            }
+                            @if (esAdmin || esCajero)
+                            {
+                                <a class="collapse-item" href="@Url.Action("Index", "ReporteFinanciero")">Reportes Financieros</a>
+                            }
+
+                            @if (esAdmin || esEmpleado)
+                            {
+                                <a class="collapse-item" href="@Url.Action("Index", "ReporteInsumos")">Reportes Insumos</a>
+                            }
+                        </div>
+                    </div>
+                </li>
+            }
+
+            <hr class="sidebar-divider d-none d-md-block" />
+            <li class="nav-item mt-3 text-center">
+                <a class="btn btn-danger btn-sm text-white" href="@Url.Action("Logout", "Account")">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </li>
+
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+        </ul>
+        <div id="content-wrapper" class="d-flex flex-column">
+            <div id="content">
+
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+
+                    <ul class="navbar-nav ml-auto">
+                        <div class="topbar-divider d-none d-sm-block"></div>
+
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">
+                                    @User.FindFirst("NombreCompleto")?.Value
+                                    <br />
+                                    <small class="text-muted">@rolUsuario</small>
+                                </span>
+                                <img class="img-profile rounded-circle"
+                                     src="@(User.FindFirst("UrlFoto")?.Value ?? "/img/undraw_profile.svg")" />
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
+                                 aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Mi Perfil
+                                </a>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Configuración
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Cerrar Sesión
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="container-fluid">
+                    @RenderBody()
+                </div>
+            </div>
+
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="text-center my-auto">
+                        <span>© 2025 Catering MG - Todos los derechos reservados</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
+
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">¿Cerrar Sesión?</h5>
+                    <button class="close" type="button" data-dismiss="modal">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">¿Estás seguro que deseas cerrar tu sesión actual?</div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancelar</button>
+                    <a class="btn btn-primary" href="@Url.Action("Logout", "Account")">Cerrar Sesión</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/vendor/jquery/jquery.min.js"></script>
+    <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="~/js/sb-admin-2.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

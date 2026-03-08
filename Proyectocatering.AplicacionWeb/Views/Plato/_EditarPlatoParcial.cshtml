@@ -1,0 +1,88 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.PlatoViewModel
+
+<form asp-action="Editar" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="IdPlato" />
+    <input type="hidden" asp-for="ImagenUrl" /> <!-- Agregado para mantener la URL actual -->
+
+    <div class="form-group">
+        <label asp-for="Nombre"></label>
+        <input asp-for="Nombre" class="form-control" />
+        <span asp-validation-for="Nombre" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Descripcion"></label>
+        <textarea asp-for="Descripcion" class="form-control"></textarea>
+        <span asp-validation-for="Descripcion" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Precio"></label>
+        <input asp-for="Precio" class="form-control" />
+        <span asp-validation-for="Precio" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="IdTipoPlato">Tipo de Plato</label>
+        <select asp-for="IdTipoPlato" class="form-control" asp-items="ViewBag.TipoPlatos">
+            <option value="">Seleccione</option>
+        </select>
+        <span asp-validation-for="IdTipoPlato" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label>Imagen actual</label><br />
+        <img src="@(Model.ImagenUrl ?? "/img/placeholder.png")"
+             alt="Imagen actual"
+             style="height: 120px;" class="img-thumbnail" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Imagen">Cambiar Imagen (Máx. 5MB)</label> <!-- Cambiado a asp-for -->
+        <input asp-for="Imagen" type="file" class="form-control-file" accept=".jpg,.jpeg,.png" />
+        <span asp-validation-for="Imagen" class="text-danger"></span>
+    </div>
+
+    <div class="form-group form-check">
+        <input asp-for="Activo" class="form-check-input" />
+        <label asp-for="Activo" class="form-check-label"></label>
+    </div>
+
+    <div class="form-group mt-3">
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Validación mejorada del tamaño y tipo de archivo
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const fileInput = document.querySelector('input[type="file"]');
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const maxSize = 5 * 1024 * 1024; // 5MB
+                const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+
+                // Validar tamaño
+                if (file.size > maxSize) {
+                    e.preventDefault();
+                    alert('El archivo es demasiado grande. El tamaño máximo permitido es 5MB.');
+                    return;
+                }
+
+                // Validar tipo de archivo
+                if (!validTypes.includes(file.type)) {
+                    e.preventDefault();
+                    alert('Solo se permiten archivos de imagen (JPEG, JPG, PNG).');
+                    return;
+                }
+            }
+        });
+    </script>
+}

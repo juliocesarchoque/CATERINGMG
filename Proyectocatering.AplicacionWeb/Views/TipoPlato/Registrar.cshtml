@@ -1,0 +1,64 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.TipoPlatoViewModel
+
+@{
+    ViewData["Title"] = "Registrar Tipo de Plato";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-plus-circle"></i> @ViewData["Title"]
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        @if (!ViewData.ModelState.IsValid && ViewData.ModelState.Count > 0)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <strong><i class="bi bi-exclamation-circle"></i> Por favor, corrige los siguientes errores:</strong>
+                                <ul class="mb-0 mt-2">
+                                    @foreach (var modelState in ViewData.ModelState.Values)
+                                    {
+                                        @foreach (var error in modelState.Errors)
+                                        {
+                                            <li>@error.ErrorMessage</li>
+                                        }
+                                    }
+                                </ul>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        }
+
+                        <div class="mb-3">
+                            <label asp-for="Nombre" class="form-label fw-bold">
+                                @Html.DisplayNameFor(m => m.Nombre)
+                            </label>
+                            <input type="text" asp-for="Nombre" class="form-control"
+                                   placeholder="Ej: Entrada, Plato Principal, Postre..." />
+                            <span asp-validation-for="Nombre" class="text-danger small d-block mt-1"></span>
+                            <div class="form-text">Máximo 100 caracteres, mínimo 3</div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between mt-4">
+                            <a href="@Url.Action("Index", "TipoPlato")" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Volver
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Guardar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,81 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.PagoViewModel
+
+@{
+    ViewData["Title"] = "Editar Pago";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2 class="mb-4">Editar Pago</h2>
+
+<form asp-action="Editar" method="post" class="needs-validation" novalidate>
+    @Html.HiddenFor(m => m.IdPago)
+
+    <div class="mb-3">
+        <label asp-for="IdPedido" class="form-label">Pedido</label>
+        <select asp-for="IdPedido" class="form-select" asp-items="Model.ListaPedidos" id="pedidoSelect">
+            <option value="">-- Seleccione --</option>
+        </select>
+        <span asp-validation-for="IdPedido" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Cliente</label>
+        <input type="text" class="form-control" id="nombreCliente" readonly value="@Model.NombreCliente" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Monto" class="form-label">Monto</label>
+        <div class="input-group">
+            <span class="input-group-text">Bs</span>
+            <input asp-for="Monto" class="form-control" type="number" step="0.01" required />
+        </div>
+        <span asp-validation-for="Monto" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="FechaPago" class="form-label">Fecha de Pago</label>
+        <input asp-for="FechaPago" class="form-control" type="date" required />
+        <span asp-validation-for="FechaPago" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="IdTipoPago" class="form-label">Tipo de Pago</label>
+        <select asp-for="IdTipoPago" class="form-select" asp-items="Model.ListaTipoPago">
+            <option value="">-- Seleccione --</option>
+        </select>
+        <span asp-validation-for="IdTipoPago" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Estado" class="form-label">Estado</label>
+        <select asp-for="Estado" class="form-select" required>
+            <option value="">-- Seleccione --</option>
+            <option value="Pendiente" selected="@(Model.Estado == "Pendiente")">Pendiente</option>
+            <option value="Completado" selected="@(Model.Estado == "Completado")">Completado</option>
+        </select>
+        <span asp-validation-for="Estado" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-warning"><i class="fas fa-save"></i> Actualizar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    <script>
+        document.getElementById('pedidoSelect').addEventListener('change', function () {
+            var selectedText = this.options[this.selectedIndex].text;
+            var nombreCliente = selectedText.split(' - ')[1] || '';
+            document.getElementById('nombreCliente').value = nombreCliente;
+        });
+
+        // Cargar nombreCliente al cargar la página
+        window.addEventListener('load', function () {
+            var select = document.getElementById('pedidoSelect');
+            var selectedText = select.options[select.selectedIndex].text;
+            var nombreCliente = selectedText.split(' - ')[1] || '';
+            document.getElementById('nombreCliente').value = nombreCliente;
+        });
+    </script>
+}

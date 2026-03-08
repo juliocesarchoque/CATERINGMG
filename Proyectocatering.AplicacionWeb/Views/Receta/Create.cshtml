@@ -1,0 +1,50 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.RecetaViewModel
+
+@{
+    ViewData["Title"] = "Registrar Receta";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form asp-action="Create" method="post">
+    <div class="form-group">
+        <label asp-for="IdPlato"></label>
+        <select asp-for="IdPlato" class="form-control" asp-items="Model.ListaPlatos">
+            <option value="">-- Seleccione un Plato --</option>
+        </select>
+        <span asp-validation-for="IdPlato" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Descripcion"></label>
+        <textarea asp-for="Descripcion" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Descripcion" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="TiempoPreparacion"></label>
+        <input asp-for="TiempoPreparacion" class="form-control" type="number" min="0" />
+        <span asp-validation-for="TiempoPreparacion" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Instrucciones"></label>
+        <textarea asp-for="Instrucciones" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="Instrucciones" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="CostoEstimado"></label>
+        <input asp-for="CostoEstimado" class="form-control" type="number" step="0.01" min="0" />
+        <span asp-validation-for="CostoEstimado" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

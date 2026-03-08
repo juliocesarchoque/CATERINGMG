@@ -1,0 +1,25 @@
+﻿@model List<Proyectocatering.Entity.Receta>
+
+<h2>Lista de Recetas</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nombre del Plato</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var receta in Model)
+        {
+            <tr>
+                <td>@receta.IdPlatoNavigation.Nombre</td>
+                <td>
+                    <a asp-controller="RecetaInsumo" asp-action="Detalles" asp-route-id="@receta.IdReceta" class="btn btn-primary">
+                        Ver Insumos
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

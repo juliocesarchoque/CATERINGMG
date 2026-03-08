@@ -1,0 +1,496 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.ReporteInsumosViewModel
+@{
+    ViewData["Title"] = "Reporte de Insumos";
+}
+
+<style>
+    .print-only {
+        display: none;
+    }
+
+    @@media print {
+        .no-print {
+            display: none !important;
+        }
+
+        .print-only {
+            display: block !important;
+        }
+
+        .card {
+            border: 1px solid #dee2e6 !important;
+            box-shadow: none !important;
+            page-break-inside: avoid;
+        }
+
+        body {
+            background: white !important;
+        }
+    }
+
+    .stat-card {
+        transition: transform 0.2s;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .table-responsive {
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .badge-custom {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+    }
+
+    .header-reporte {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+    }
+
+    .table thead th {
+        background-color: #f8f9fc;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+    }
+
+    .card-header-custom {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Header del Reporte -->
+    <div class="header-reporte no-print">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="mb-2"><i class="fas fa-boxes"></i> Reporte de Insumos y Movimientos</h1>
+                <p class="mb-0 opacity-75">Sistema de Control de Inventario</p>
+            </div>
+            <div class="col-md-4 text-right">
+                <h5 class="mb-0">Fecha: @DateTime.Now.ToString("dd/MM/yyyy")</h5>
+                <small>Hora: @DateTime.Now.ToString("HH:mm")</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header para PDF -->
+    <div class="print-only text-center mb-4">
+        <h2>📦 Reporte de Insumos y Movimientos</h2>
+        <p>Período: @Model.FechaDesde?.ToString("dd/MM/yyyy") - @Model.FechaHasta?.ToString("dd/MM/yyyy")</p>
+        <hr />
+    </div>
+
+    <!-- Filtros -->
+    <div class="card shadow mb-4 no-print">
+        <div class="card-header card-header-custom">
+            <h6 class="m-0 font-weight-bold"><i class="fas fa-filter"></i> Filtros de Búsqueda</h6>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="Index">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="FechaDesde" class="font-weight-bold">
+                                <i class="far fa-calendar-alt"></i> Fecha Desde
+                            </label>
+                            <input type="date" asp-for="FechaDesde" class="form-control form-control-lg" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="FechaHasta" class="font-weight-bold">
+                                <i class="far fa-calendar-alt"></i> Fecha Hasta
+                            </label>
+                            <input type="date" asp-for="FechaHasta" class="form-control form-control-lg" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="TipoMovimiento" class="font-weight-bold">
+                                <i class="fas fa-exchange-alt"></i> Tipo de Movimiento
+                            </label>
+                            <select asp-for="TipoMovimiento" class="form-control form-control-lg">
+                                <option value="">Todos los movimientos</option>
+                                @foreach (var tipo in ViewBag.TiposMovimiento)
+                                {
+                                    <option value="@tipo">@tipo</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="IdInsumo" class="font-weight-bold">
+                                <i class="fas fa-box"></i> Insumo Específico
+                            </label>
+                            <select asp-for="IdInsumo" class="form-control form-control-lg">
+                                <option value="">Todos los insumos</option>
+                                @foreach (var insumo in ViewBag.Insumos)
+                                {
+                                    <option value="@insumo.IdInsumo">@insumo.Nombre</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <button type="submit" class="btn btn-primary btn-lg mr-2">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                        <a asp-action="ExportarExcel"
+                           asp-route-fechaDesde="@Model.FechaDesde"
+                           asp-route-fechaHasta="@Model.FechaHasta"
+                           asp-route-tipoMovimiento="@Model.TipoMovimiento"
+                           asp-route-idInsumo="@Model.IdInsumo"
+                           class="btn btn-success btn-lg mr-2">
+                            <i class="fas fa-file-excel"></i> Exportar CSV
+                        </a>
+                        <a asp-action="ExportarPdf"
+                           asp-route-fechaDesde="@Model.FechaDesde"
+                           asp-route-fechaHasta="@Model.FechaHasta"
+                           asp-route-tipoMovimiento="@Model.TipoMovimiento"
+                           asp-route-idInsumo="@Model.IdInsumo"
+                           class="btn btn-danger btn-lg"
+                           target="_blank">
+                            <i class="fas fa-file-pdf"></i> Exportar PDF
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow stat-card h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Movimientos
+                            </div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">@Model.TotalMovimientos</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exchange-alt fa-3x text-primary opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow stat-card h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Total Ingresos
+                            </div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">@Model.TotalIngresos.ToString("N2")</div>
+                            <small class="text-muted">unidades</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-arrow-circle-down fa-3x text-success opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow stat-card h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Total Salidas
+                            </div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">@Model.TotalSalidas.ToString("N2")</div>
+                            <small class="text-muted">unidades</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-arrow-circle-up fa-3x text-warning opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-danger shadow stat-card h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                Alertas Stock Bajo
+                            </div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">@Model.InsumosConStockBajo</div>
+                            <small class="text-muted">insumos críticos</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-triangle fa-3x text-danger opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Insumos con Stock Bajo -->
+    @if (Model.Insumos.Any(i => i.StockBajo))
+    {
+        <div class="card shadow mb-4">
+            <div class="card-header bg-danger text-white">
+                <h6 class="m-0 font-weight-bold">
+                    <i class="fas fa-exclamation-circle"></i> ⚠️ ALERTA: Insumos con Stock Bajo o Crítico
+                </h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="bg-danger text-white">
+                            <tr>
+                                <th><i class="fas fa-box"></i> Insumo</th>
+                                <th class="text-center"><i class="fas fa-balance-scale"></i> Unidad</th>
+                                <th class="text-center"><i class="fas fa-warehouse"></i> Stock Actual</th>
+                                <th class="text-center"><i class="fas fa-level-down-alt"></i> Stock Mínimo</th>
+                                <th class="text-center"><i class="fas fa-minus-circle"></i> Déficit</th>
+                                <th class="text-center"><i class="fas fa-chart-line"></i> Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var insumo in Model.Insumos.Where(i => i.StockBajo).OrderBy(i => i.StockActual))
+                            {
+                                var deficit = insumo.StockMinimo - insumo.StockActual;
+                                <tr class="table-danger">
+                                    <td class="font-weight-bold">@insumo.Nombre</td>
+                                    <td class="text-center">@insumo.UnidadMedida</td>
+                                    <td class="text-center">
+                                        <span class="badge badge-danger badge-custom">@insumo.StockActual.ToString("N2")</span>
+                                    </td>
+                                    <td class="text-center">@insumo.StockMinimo.ToString("N2")</td>
+                                    <td class="text-center">
+                                        <span class="badge badge-dark badge-custom">-@deficit.ToString("N2")</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge badge-danger badge-custom">
+                                            <i class="fas fa-exclamation-triangle"></i> CRÍTICO
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Resumen de Insumos -->
+    <div class="card shadow mb-4">
+        <div class="card-header card-header-custom">
+            <h6 class="m-0 font-weight-bold">
+                <i class="fas fa-chart-pie"></i> Resumen General de Insumos
+            </h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="tablaInsumos">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-box"></i> Insumo</th>
+                            <th class="text-center"><i class="fas fa-balance-scale"></i> Unidad</th>
+                            <th class="text-center"><i class="fas fa-warehouse"></i> Stock Actual</th>
+                            <th class="text-center"><i class="fas fa-level-down-alt"></i> Stock Mínimo</th>
+                            <th class="text-center text-success"><i class="fas fa-arrow-down"></i> Ingresos</th>
+                            <th class="text-center text-danger"><i class="fas fa-arrow-up"></i> Salidas</th>
+                            <th class="text-center"><i class="fas fa-chart-line"></i> Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var insumo in Model.Insumos)
+                        {
+                            var rowClass = insumo.StockBajo ? "table-warning" : "";
+                            <tr class="@rowClass">
+                                <td class="font-weight-bold">@insumo.Nombre</td>
+                                <td class="text-center">@insumo.UnidadMedida</td>
+                                <td class="text-center">
+                                    <span class="badge @(insumo.StockBajo ? "badge-warning" : "badge-info") badge-custom">
+                                        @insumo.StockActual.ToString("N2")
+                                    </span>
+                                </td>
+                                <td class="text-center">@insumo.StockMinimo.ToString("N2")</td>
+                                <td class="text-center">
+                                    <span class="badge badge-success badge-custom">
+                                        +@insumo.TotalIngresos.ToString("N2")
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge badge-danger badge-custom">
+                                        -@insumo.TotalSalidas.ToString("N2")
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    @if (insumo.StockBajo)
+                                    {
+                                        <span class="badge badge-warning badge-custom">
+                                            <i class="fas fa-exclamation-triangle"></i> Stock Bajo
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-success badge-custom">
+                                            <i class="fas fa-check-circle"></i> Normal
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reemplaza solo la sección de la tabla de movimientos -->
+    <!-- Tabla de Movimientos -->
+    <div class="card shadow mb-4">
+        <div class="card-header card-header-custom">
+            <h6 class="m-0 font-weight-bold">
+                <i class="fas fa-history"></i> Historial Detallado de Movimientos
+            </h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th class="text-center">ID</th>
+                            <th><i class="far fa-calendar-alt"></i> Fecha</th>
+                            <th class="text-center"><i class="fas fa-exchange-alt"></i> Tipo</th>
+                            <th><i class="fas fa-box"></i> Insumo</th>
+                            <th><i class="fas fa-user"></i> Empleado</th>
+                            <th class="text-center"><i class="fas fa-sort-numeric-up"></i> Cantidad</th>
+                            <th class="text-right"><i class="fas fa-dollar-sign"></i> Precio Unit.</th>
+                            <th class="text-right"><i class="fas fa-calculator"></i> Total</th>
+                            <th><i class="fas fa-comment"></i> Descripción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var mov in Model.Movimientos)
+                        {
+                            <tr>
+                                <td class="text-center font-weight-bold">#@mov.IdMovimiento</td>
+                                <td>
+                                    <i class="far fa-clock text-muted"></i>
+                                    @mov.FechaMovimiento.ToString("dd/MM/yyyy HH:mm")
+                                </td>
+                                <td class="text-center">
+                                    @if (mov.TipoMovimiento == "Ingreso")
+                                    {
+                                        <span class="badge badge-success badge-custom">
+                                            <i class="fas fa-arrow-down"></i> @mov.TipoMovimiento
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-danger badge-custom">
+                                            <i class="fas fa-arrow-up"></i> @mov.TipoMovimiento
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <strong>@mov.Insumo</strong>
+                                    @if (!string.IsNullOrEmpty(mov.UnidadMedida))
+                                    {
+                                        <br />
+
+                                        <small class="text-muted">@mov.UnidadMedida</small>
+                                    }
+                                </td>
+                                <td>
+                                    <i class="fas fa-user-circle text-muted"></i> @mov.Empleado
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge badge-info badge-custom">@mov.Cantidad.ToString("N2")</span>
+                                </td>
+                                <td class="text-right">
+                                    @if (mov.PrecioUnitario.HasValue)
+                                    {
+                                        <strong>Bs. @mov.PrecioUnitario.Value.ToString("N2")</strong>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="text-right">
+                                    @if (mov.Total.HasValue)
+                                    {
+                                        <strong class="text-primary">Bs. @mov.Total.Value.ToString("N2")</strong>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(mov.Descripcion) && mov.Descripcion != "Sin descripción")
+                                    {
+                                        <small class="text-dark">
+                                            <i class="fas fa-info-circle text-info"></i>
+                                            @mov.Descripcion
+                                        </small>
+                                    }
+                                    else
+                                    {
+                                        <small class="text-muted"><i>Sin descripción</i></small>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Configuración para la tabla de movimientos
+            $('#dataTable').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/Spanish.json"
+                },
+                "order": [[1, "desc"]],
+                "pageLength": 25,
+                "responsive": true,
+                "dom": '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>rtip'
+            });
+
+            // Configuración para la tabla de insumos
+            $('#tablaInsumos').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/Spanish.json"
+                },
+                "pageLength": 10,
+                "responsive": true,
+                "order": [[6, "asc"]]
+            });
+        });
+    </script>
+}

@@ -1,0 +1,44 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.InsumoViewModel
+
+@{
+    ViewData["Title"] = "Detalles del Insumo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Detalles del Insumo</h2>
+
+<div class="card">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Nombre</dt>
+            <dd class="col-sm-9">@Model.Nombre</dd>
+
+            <dt class="col-sm-3">Descripción</dt>
+            <dd class="col-sm-9">@(!string.IsNullOrWhiteSpace(Model.Descripcion) ? Model.Descripcion : "Ninguna")</dd>
+
+            <dt class="col-sm-3">Unidad de Medida</dt>
+            <dd class="col-sm-9">@Model.UnidadMedida</dd>
+
+            <dt class="col-sm-3">Stock Mínimo</dt>
+            <dd class="col-sm-9">@(Model.StockMinimo.HasValue ? Model.StockMinimo.Value.ToString("N2") : "0.00")</dd>
+
+            <dt class="col-sm-3">Stock Actual</dt>
+            <dd class="col-sm-9">@(Model.StockActual.HasValue ? Model.StockActual.Value.ToString("N2") : "0.00")</dd>
+
+            <dt class="col-sm-3">Estado</dt>
+            <dd class="col-sm-9">
+                @if (Model.Activo)
+                {
+                    <span class="badge bg-success">Activo</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Inactivo</span>
+                }
+            </dd>
+        </dl>
+
+        <a asp-action="Index" class="btn btn-secondary">Volver a la lista</a>
+        <a asp-action="Editar" asp-route-id="@Model.IdInsumo" class="btn btn-warning">Editar</a>
+    </div>
+</div>

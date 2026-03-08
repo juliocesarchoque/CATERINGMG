@@ -1,0 +1,365 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.RecetaInsumoViewModel
+@{
+    ViewData["Title"] = "Insumos de la Receta";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-list-ul"></i> Insumos para: @Model.NombreReceta</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <!-- Mensajes de éxito o error -->
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> @Html.Raw(TempData["Error"])
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Formulario para agregar insumo -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-plus-circle"></i> Agregar Insumo</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Agregar" method="post" class="row g-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="IdReceta" />
+
+                <div class="col-md-5">
+                    <label for="IdInsumo" class="form-label">
+                        <i class="fas fa-box"></i> Insumo
+                    </label>
+                    <select asp-for="IdInsumo"
+                            asp-items="Model.ListaInsumos"
+                            class="form-select"
+                            id="selectInsumo"
+                            onchange="verificarUnidad()">
+                        <option value="">-- Seleccione un insumo --</option>
+                    </select>
+                    <span asp-validation-for="IdInsumo" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Cantidad" class="form-label">
+                        <i class="fas fa-sort-numeric-up"></i> Cantidad por Plato
+                    </label>
+                    <input asp-for="Cantidad"
+                           class="form-control"
+                           type="number"
+                           step="0.01"
+                           min="0.01"
+                           id="inputCantidad"
+                           placeholder="Ej: 250" />
+                    <span asp-validation-for="Cantidad" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Unidad</label>
+                    <input type="text"
+                           class="form-control"
+                           id="displayUnidad"
+                           value="g"
+                           readonly
+                           style="background-color: #e9ecef;" />
+                    <small class="text-muted" id="conversionInfo"></small>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-plus"></i> Agregar
+                    </button>
+                </div>
+            </form>
+
+            <div class="alert alert-info mt-3 mb-0">
+                <i class="fas fa-info-circle"></i>
+                <strong>Nota:</strong> Para insumos en <strong>Kilogramos (kg)</strong>, ingrese la cantidad en <strong>gramos (g)</strong>.
+                El sistema convertirá automáticamente. Ejemplo: 250g = 0.25kg
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de insumos asignados -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-list-check"></i> Insumos Asignados</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th><i class="fas fa-box"></i> Insumo</th>
+                            <th class="text-center">Cantidad por Plato</th>
+                            <th class="text-center">En Stock (BD)</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.InsumosAsignados != null && Model.InsumosAsignados.Any())
+                        {
+                            foreach (var insumo in Model.InsumosAsignados)
+                            {
+                                // Determinar si el insumo está en kg para convertir a gramos
+                                var esKilogramo = insumo.UnidadMedida.ToLower().Contains("kg") ||
+                                insumo.UnidadMedida.ToLower().Contains("kilo");
+                                var cantidadMostrar = esKilogramo ? (insumo.Cantidad * 1000) : insumo.Cantidad;
+                                var unidadMostrar = esKilogramo ? "g" : insumo.UnidadMedida;
+
+                                <tr>
+                                    <td>
+                                        <strong>@insumo.NombreInsumo</strong>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-info fs-6">@cantidadMostrar.ToString("0.##") @unidadMostrar</span>
+                                        @if (esKilogramo)
+                                        {
+                                            <br>
+
+                                            <small class="text-muted">(@insumo.Cantidad.ToString("0.####") kg en BD)</small>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-secondary">@insumo.Cantidad.ToString("0.####") @insumo.UnidadMedida</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <!-- Botón Editar -->
+                                        <button type="button"
+                                                class="btn btn-warning btn-sm me-1"
+                                                onclick="abrirModalEditar(@insumo.IdRecetaInsumo, '@insumo.UnidadMedida')"
+                                                title="Editar cantidad">
+                                            <i class="fas fa-edit"></i> Editar
+                                        </button>
+
+                                        <!-- Botón Eliminar -->
+                                        <form asp-action="Eliminar" method="post" style="display:inline;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="idRecetaInsumo" value="@insumo.IdRecetaInsumo" />
+                                            <input type="hidden" name="idReceta" value="@Model.IdReceta" />
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('¿Seguro que desea eliminar este insumo de la receta?');"
+                                                    title="Eliminar">
+                                                <i class="fas fa-trash"></i> Eliminar
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    <i class="fas fa-inbox fa-2x mb-2"></i>
+                                    <p class="mb-0">No hay insumos asignados a esta receta.</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <a asp-action="Index" class="btn btn-secondary btn-lg px-5">
+            <i class="fas fa-arrow-left"></i> Volver al Listado
+        </a>
+    </div>
+</div>
+
+<!-- Modal para Editar -->
+<div class="modal fade" id="modalEditar" tabindex="-1" aria-labelledby="modalEditarLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Editar" method="post" id="formEditar">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="idRecetaInsumo" id="editIdRecetaInsumo" />
+                <input type="hidden" name="idReceta" value="@Model.IdReceta" />
+                <input type="hidden" name="cantidad" id="editCantidadOculta" />
+
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title" id="modalEditarLabel">
+                        <i class="fas fa-edit"></i> Editar Cantidad de Insumo
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-box"></i> Insumo:
+                        </label>
+                        <p class="form-control-plaintext fw-bold" id="editNombreInsumo">-</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editCantidadVisible" class="form-label">
+                            <i class="fas fa-sort-numeric-up"></i> Cantidad por Plato:
+                        </label>
+                        <div class="input-group">
+                            <input type="number"
+                                   class="form-control"
+                                   id="editCantidadVisible"
+                                   step="0.01"
+                                   min="0.01"
+                                   required
+                                   oninput="actualizarConversion()" />
+                            <span class="input-group-text" id="editUnidadMedida">g</span>
+                        </div>
+                        <small class="text-muted" id="editConversionInfo"></small>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <span id="editNota">Ingrese la cantidad en la unidad mostrada</span>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-save"></i> Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let unidadOriginalModal = '';
+        let esKilogramoModal = false;
+
+        // Verificar unidad del insumo seleccionado en el formulario de agregar
+        function verificarUnidad() {
+            var selectInsumo = $('#selectInsumo');
+            var textoSeleccionado = selectInsumo.find('option:selected').text();
+
+            // Extraer la unidad entre paréntesis
+            var match = textoSeleccionado.match(/\(([^)]+)\)/);
+
+            if (match) {
+                var unidad = match[1].toLowerCase();
+                var esKg = unidad.includes('kg') || unidad.includes('kilo');
+
+                if (esKg) {
+                    $('#displayUnidad').val('g');
+                    $('#conversionInfo').html('<i class="fas fa-arrow-right text-primary"></i> Se convertirá a kg');
+                } else {
+                    $('#displayUnidad').val(match[1]);
+                    $('#conversionInfo').html('');
+                }
+            }
+        }
+
+        function abrirModalEditar(idRecetaInsumo, unidadOriginal) {
+            unidadOriginalModal = unidadOriginal;
+            esKilogramoModal = unidadOriginal.toLowerCase().includes('kg') ||
+                               unidadOriginal.toLowerCase().includes('kilo');
+
+            // Obtener los datos del insumo mediante AJAX
+            $.getJSON('@Url.Action("ObtenerInsumo", "RecetaInsumo")',
+                { idRecetaInsumo: idRecetaInsumo },
+                function(response) {
+                    if (response.success) {
+                        // Llenar el formulario del modal
+                        $('#editIdRecetaInsumo').val(response.data.idRecetaInsumo);
+                        $('#editNombreInsumo').text(response.data.nombreInsumo);
+
+                        // Si es kilogramo, mostrar en gramos
+                        if (esKilogramoModal) {
+                            var cantidadGramos = response.data.cantidad * 1000;
+                            $('#editCantidadVisible').val(cantidadGramos.toFixed(2));
+                            $('#editUnidadMedida').text('g');
+                            $('#editNota').html('Los insumos en <strong>kg</strong> se editan en <strong>gramos (g)</strong>. Se convertirá automáticamente.');
+                            actualizarConversion();
+                        } else {
+                            $('#editCantidadVisible').val(response.data.cantidad);
+                            $('#editUnidadMedida').text(response.data.unidadMedida);
+                            $('#editConversionInfo').text('');
+                            $('#editNota').text('Ingrese la cantidad en ' + response.data.unidadMedida);
+                        }
+
+                        // Mostrar el modal
+                        var myModal = new bootstrap.Modal(document.getElementById('modalEditar'));
+                        myModal.show();
+                    } else {
+                        alert('Error: ' + response.message);
+                    }
+                })
+                .fail(function() {
+                    alert('Error al cargar los datos del insumo');
+                });
+        }
+
+        function actualizarConversion() {
+            if (esKilogramoModal) {
+                var gramos = parseFloat($('#editCantidadVisible').val()) || 0;
+                var kilos = gramos / 1000;
+                $('#editCantidadOculta').val(kilos.toFixed(6));
+                $('#editConversionInfo').html(
+                    '<i class="fas fa-arrow-right text-primary"></i> Equivale a <strong>' +
+                    kilos.toFixed(4) + ' kg</strong> en la base de datos'
+                );
+            } else {
+                var cantidad = $('#editCantidadVisible').val();
+                $('#editCantidadOculta').val(cantidad);
+                $('#editConversionInfo').text('');
+            }
+        }
+
+        // Validación antes de enviar el formulario de edición
+        $('#formEditar').on('submit', function(e) {
+            var cantidadVisible = parseFloat($('#editCantidadVisible').val());
+
+            if (cantidadVisible <= 0 || isNaN(cantidadVisible)) {
+                e.preventDefault();
+                alert('La cantidad debe ser mayor a cero');
+                return false;
+            }
+
+            // Asegurar que la conversión se haya hecho
+            actualizarConversion();
+
+            return true;
+        });
+
+        // Manejar el cierre del modal con ESC o clic fuera
+        $('#modalEditar').on('hidden.bs.modal', function () {
+            // Limpiar el formulario cuando se cierra el modal
+            $('#formEditar')[0].reset();
+            $('#editConversionInfo').text('');
+        });
+
+        // Inicializar verificación de unidad al cargar la página
+        $(document).ready(function() {
+            verificarUnidad();
+        });
+    </script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

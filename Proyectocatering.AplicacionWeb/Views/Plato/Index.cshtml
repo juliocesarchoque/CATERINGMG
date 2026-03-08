@@ -1,0 +1,52 @@
+﻿@model List<Proyectocatering.AplicacionWeb.Models.PlatoViewModel>
+
+@{
+    ViewData["Title"] = "Platos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2 class="mb-4">Gestión de Platos</h2>
+
+<div class="card mb-4 shadow-sm">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">Listado de Platos</h6>
+        <a asp-controller="Plato" asp-action="Registrar" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus-circle"></i> Añadir Plato
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    @if (!Model.Any())
+    {
+        <div class="col-12">
+            <div class="alert alert-info text-center">No hay platos registrados.</div>
+        </div>
+    }
+    else
+    {
+        foreach (var item in Model)
+        {
+            <div class="col-md-4 col-lg-3 mb-4">
+                <div class="card shadow-sm h-100">
+                    <img src="@Url.Content(item.ImagenUrl ?? "~/img/placeholder.png")" class="card-img-top" style="height: 180px; object-fit: cover;" alt="Imagen del plato">
+                    <div class="card-body">
+                        <h5 class="card-title text-uppercase">@item.Nombre</h5>
+                        <p class="card-text mb-1 text-muted"><strong>Tipo:</strong> @item.NombreTipoPlato</p>
+                        <p class="card-text"><strong>Precio:</strong> Bs @item.Precio.ToString("0.00")</p>
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Editar", "Plato", new { id = item.IdPlato })" class="btn btn-sm btn-outline-primary">Editar</a>
+                            <a href="@Url.Action("Eliminar", "Plato", new { id = item.IdPlato })"
+                               class="btn btn-sm btn-outline-danger"
+                               onclick="return confirm('¿Estás seguro de eliminar el plato @item.Nombre?');">
+                                Eliminar
+                            </a>
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>

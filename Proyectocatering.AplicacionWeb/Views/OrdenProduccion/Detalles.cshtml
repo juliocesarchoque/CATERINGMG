@@ -1,0 +1,228 @@
+﻿@model OrdenProduccionDetalleViewModel
+
+@{
+    ViewData["Title"] = "Detalles de Orden de Producción";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h2><i class="fas fa-clipboard-list"></i> Orden de Producción #@Model.IdOrdenProduccion</h2>
+        </div>
+        <div class="col-md-6 text-end">
+            <a asp-action="RegistrarConsumo"
+               asp-route-id="@Model.IdOrdenProduccion"
+               class="btn btn-success">
+                <i class="fas fa-box-open"></i> Registrar Consumo de Insumos
+            </a>
+            <a asp-action="Editar" asp-route-id="@Model.IdOrdenProduccion" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Editar
+            </a>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <!-- Información del Pedido -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-file-invoice"></i> Información del Pedido</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <strong><i class="fas fa-hashtag"></i> Número de Pedido:</strong>
+                    <p class="mb-2">#@Model.NumeroPedido</p>
+                </div>
+                <div class="col-md-4">
+                    <strong><i class="fas fa-user"></i> Cliente:</strong>
+                    <p class="mb-2">@Model.NombreCliente</p>
+                </div>
+                <div class="col-md-4">
+                    <strong><i class="fas fa-utensils"></i> Plato:</strong>
+                    <p class="mb-2">@Model.PlatoNombre</p>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-4">
+                    <strong><i class="fas fa-sort-numeric-up"></i> Cantidad:</strong>
+                    <p class="mb-0"><span class="badge bg-info">@Model.Cantidad unidades</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información de Producción -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="fas fa-calendar-alt"></i> Detalles de Producción</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <strong><i class="fas fa-calendar-check"></i> Fecha Inicio:</strong>
+                    <p class="mb-2">@Model.FechaInicio.ToString("dd/MM/yyyy")</p>
+                </div>
+                <div class="col-md-3">
+                    <strong><i class="fas fa-calendar-times"></i> Fecha Fin:</strong>
+                    <p class="mb-2">@Model.FechaFin.ToString("dd/MM/yyyy")</p>
+                </div>
+                <div class="col-md-3">
+                    <strong><i class="fas fa-tasks"></i> Estado:</strong>
+                    <p class="mb-2">
+                        @if (Model.Estado == "Pendiente")
+                        {
+                            <span class="badge bg-warning">⏳ @Model.Estado</span>
+                        }
+                        else if (Model.Estado == "En Progreso")
+                        {
+                            <span class="badge bg-primary">🔄 @Model.Estado</span>
+                        }
+                        else if (Model.Estado == "Completada")
+                        {
+                            <span class="badge bg-success">✅ @Model.Estado</span>
+                        }
+                        else if (Model.Estado == "Cancelada")
+                        {
+                            <span class="badge bg-danger">❌ @Model.Estado</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">@Model.Estado</span>
+                        }
+                    </p>
+                </div>
+                <div class="col-md-3">
+                    <strong><i class="fas fa-flag"></i> Prioridad:</strong>
+                    <p class="mb-2">
+                        @if (Model.Prioridad == "Alta")
+                        {
+                            <span class="badge bg-danger">🔴 Alta</span>
+                        }
+                        else if (Model.Prioridad == "Normal")
+                        {
+                            <span class="badge bg-info">🔵 Normal</span>
+                        }
+                        else if (Model.Prioridad == "Baja")
+                        {
+                            <span class="badge bg-success">🟢 Baja</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">@Model.Prioridad</span>
+                        }
+                    </p>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Observaciones))
+            {
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <strong><i class="fas fa-comment-dots"></i> Observaciones:</strong>
+                        <p class="mb-0 text-muted">@Model.Observaciones</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Consumo de Insumos Registrados -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-box-open"></i> Consumo de Insumos</h5>
+            <a asp-action="RegistrarConsumo"
+               asp-route-id="@Model.IdOrdenProduccion"
+               class="btn btn-light btn-sm">
+                <i class="fas fa-plus"></i> Registrar Consumo
+            </a>
+        </div>
+        <div class="card-body">
+            @if (Model.ConsumosRegistrados != null && Model.ConsumosRegistrados.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th><i class="fas fa-box"></i> Insumo</th>
+                                <th class="text-center">Cantidad Consumida</th>
+                                <th class="text-center">Fecha/Hora</th>
+                                <th class="text-center">Stock Restante</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var consumo in Model.ConsumosRegistrados)
+                            {
+                                <tr>
+                                    <td><strong>@consumo.NombreInsumo</strong></td>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary">@consumo.CantidadConsumida @consumo.UnidadMedida</span>
+                                    </td>
+                                    <td class="text-center">
+                                        @consumo.FechaConsumo.ToString("dd/MM/yyyy HH:mm")
+                                    </td>
+                                    <td class="text-center">
+                                        @if (consumo.StockRestante < consumo.StockMinimo)
+                                        {
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-exclamation-triangle"></i> @consumo.StockRestante @consumo.UnidadMedida
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">@consumo.StockRestante @consumo.UnidadMedida</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Total de insumos consumidos:</strong> @Model.ConsumosRegistrados.Count()
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning text-center">
+                    <i class="fas fa-exclamation-circle fa-2x mb-2"></i>
+                    <p class="mb-0">No se han registrado consumos de insumos para esta orden.</p>
+                    <a asp-action="RegistrarConsumo"
+                       asp-route-id="@Model.IdOrdenProduccion"
+                       class="btn btn-success mt-3">
+                        <i class="fas fa-plus"></i> Registrar Primer Consumo
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Acciones -->
+    <div class="text-center mb-4">
+        <a asp-action="Editar" asp-route-id="@Model.IdOrdenProduccion" class="btn btn-warning btn-lg px-4">
+            <i class="fas fa-edit"></i> Editar Orden
+        </a>
+        <button type="button"
+                class="btn btn-danger btn-lg px-4"
+                onclick="confirmarEliminar(@Model.IdOrdenProduccion)">
+            <i class="fas fa-trash"></i> Eliminar
+        </button>
+        <a asp-action="Index" class="btn btn-secondary btn-lg px-4">
+            <i class="fas fa-arrow-left"></i> Volver al Listado
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function confirmarEliminar(id) {
+            if (confirm('¿Está seguro de eliminar esta orden de producción? Esta acción no se puede deshacer.')) {
+                window.location.href = '@Url.Action("Eliminar", "OrdenProduccion")' + '?id=' + id;
+            }
+        }
+    </script>
+}

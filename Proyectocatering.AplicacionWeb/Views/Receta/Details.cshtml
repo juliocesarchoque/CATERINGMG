@@ -1,0 +1,76 @@
+﻿@model Proyectocatering.Entity.Receta
+
+@{
+    ViewData["Title"] = "Detalles de Receta";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h1 class="mb-4">Detalles de la Receta</h1>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h4 class="mb-0">@Model.IdPlatoNavigation.Nombre</h4>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">ID Receta</dt>
+            <dd class="col-sm-9">@Model.IdReceta</dd>
+
+            <dt class="col-sm-3">Descripción</dt>
+            <dd class="col-sm-9">
+                @if (!string.IsNullOrWhiteSpace(Model.Descripcion))
+                {
+                    @Model.Descripcion
+                }
+                else
+                {
+                    <em>No disponible</em>
+                }
+            </dd>
+
+            <dt class="col-sm-3">Tiempo de Preparación</dt>
+            <dd class="col-sm-9">
+                @if (Model.TiempoPreparacion.HasValue)
+                {
+                    @($"{Model.TiempoPreparacion.Value} minutos")
+                }
+                else
+                {
+                    <em>No especificado</em>
+                }
+            </dd>
+
+            <dt class="col-sm-3">Instrucciones</dt>
+            <dd class="col-sm-9">
+                @if (!string.IsNullOrWhiteSpace(Model.Instrucciones))
+                {
+                    @Model.Instrucciones
+                }
+                else
+                {
+                    <em>No hay instrucciones</em>
+                }
+            </dd>
+
+            <dt class="col-sm-3">Costo Estimado (Bs.)</dt>
+            <dd class="col-sm-9">
+                @if (Model.CostoEstimado.HasValue)
+                {
+                    @Model.CostoEstimado.Value.ToString("F2")
+                }
+                else
+                {
+                    <em>No especificado</em>
+                }
+            </dd>
+        </dl>
+    </div>
+    <div class="card-footer text-end">
+        <a asp-action="Edit" asp-route-id="@Model.IdReceta" class="btn btn-warning me-2">
+            <i class="fas fa-edit"></i> Editar
+        </a>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver a la lista
+        </a>
+    </div>
+</div>

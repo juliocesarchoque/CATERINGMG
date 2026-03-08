@@ -1,0 +1,79 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.PedidoViewModel
+
+@{
+    ViewData["Title"] = "Detalles del Pedido";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var boliviaCulture = new System.Globalization.CultureInfo("es-BO");
+}
+
+<h2>Detalles del Pedido #@Model.IdPedido</h2>
+
+<p><strong>Cliente:</strong> @Model.NombreCliente</p>
+
+<p><strong>Fecha del Evento:</strong> @Model.FechaEvento.ToString("dd/MM/yyyy")</p>
+
+<p>
+    <strong>Ubicación:</strong>
+    @if (!string.IsNullOrEmpty(Model.UbicacionEvento))
+    {
+        <a href="@Model.UbicacionEvento" target="_blank" rel="noopener noreferrer">Ver ubicación en mapa</a>
+    }
+    else
+    {
+        <span>No especificada</span>
+    }
+</p>
+
+<p>
+    <strong>Estado:</strong>
+    @switch (Model.Estado?.ToLower())
+    {
+        case "confirmado":
+            <span class="badge bg-success">Confirmado</span>
+            ;
+            break;
+        case "pendiente":
+            <span class="badge bg-warning text-dark">Pendiente</span>
+            ;
+            break;
+        case "cancelado":
+            <span class="badge bg-danger">Cancelado</span>
+            ;
+            break;
+        default:
+            <span>@Model.Estado</span>
+            ;
+            break;
+    }
+</p>
+
+<p><strong>Observaciones:</strong> @(!string.IsNullOrEmpty(Model.Observaciones) ? Model.Observaciones : "Ninguna")</p>
+
+<h4 class="mt-4 mb-3">Detalle de Platos</h4>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Plato</th>
+            <th>Cantidad</th>
+            <th>Precio Unitario</th>
+            <th>Subtotal</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var detalle in Model.Detalles)
+        {
+            <tr>
+                <td>@detalle.NombrePlato</td>
+                <td>@detalle.Cantidad</td>
+                <td>@detalle.PrecioUnitario.ToString("C", boliviaCulture)</td>
+                <td>@((detalle.Cantidad * detalle.PrecioUnitario).ToString("C", boliviaCulture))</td>
+            </tr>
+        }
+    </tbody>
+
+</table>
+
+<p><strong>Total a Pagar:</strong> @Model.Total.ToString("C", boliviaCulture)</p>
+<p><strong>Total Pagado:</strong> @Model.TotalPagado.ToString("C", boliviaCulture)</p>
+
+<a asp-action="Index" class="btn btn-secondary mt-3">Volver a lista</a>

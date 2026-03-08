@@ -1,0 +1,316 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.ConsumoInsumoViewModel
+@{
+    ViewData["Title"] = "Registrar Consumo de Insumos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-box-open"></i> Registrar Consumo de Insumos</h2>
+            <p class="text-muted">Orden de Producción #@Model.IdOrdenProduccion</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Detalles" asp-route-id="@Model.IdOrdenProduccion" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <!-- Información de la Orden -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="fas fa-info-circle"></i> Información de la Orden</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <strong><i class="fas fa-file-invoice"></i> Pedido:</strong>
+                    <p class="mb-0">#@Model.NumeroPedido</p>
+                </div>
+                <div class="col-md-4">
+                    <strong><i class="fas fa-utensils"></i> Plato:</strong>
+                    <p class="mb-0">@Model.PlatoNombre</p>
+                </div>
+                <div class="col-md-2">
+                    <strong><i class="fas fa-sort-numeric-up"></i> Cantidad:</strong>
+                    <p class="mb-0">@Model.CantidadPedido unidades</p>
+                </div>
+                <div class="col-md-3">
+                    <strong><i class="fas fa-tasks"></i> Estado:</strong>
+                    <p class="mb-0">
+                        @if (Model.Estado == "Pendiente")
+                        {
+                            <span class="badge bg-warning">⏳ @Model.Estado</span>
+                        }
+                        else if (Model.Estado == "En Progreso")
+                        {
+                            <span class="badge bg-primary">🔄 @Model.Estado</span>
+                        }
+                        else if (Model.Estado == "Completada")
+                        {
+                            <span class="badge bg-success">✅ @Model.Estado</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">@Model.Estado</span>
+                        }
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="RegistrarConsumo" method="post" id="formConsumo">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="IdOrdenProduccion" />
+
+        <!-- Insumos según Receta -->
+        @if (Model.InsumosReceta != null && Model.InsumosReceta.Any())
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-list-check"></i> Insumos Requeridos (según Receta)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th><i class="fas fa-box"></i> Insumo</th>
+                                    <th class="text-center">Por Plato</th>
+                                    <th class="text-center">Total Necesario</th>
+                                    <th class="text-center">Stock Actual</th>
+                                    <th class="text-center">A Consumir</th>
+                                    <th class="text-center">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < Model.InsumosReceta.Count; i++)
+                                {
+                                    var item = Model.InsumosReceta[i];
+                                    var suficienteStock = item.StockActual >= item.CantidadNecesaria;
+
+                                    <tr class="@(suficienteStock ? "" : "table-warning")">
+                                        <td>
+                                            <strong>@item.NombreInsumo</strong>
+                                            <input type="hidden" name="InsumosReceta[@i].IdInsumo" value="@item.IdInsumo" />
+                                            <input type="hidden" name="InsumosReceta[@i].NombreInsumo" value="@item.NombreInsumo" />
+                                            <input type="hidden" name="InsumosReceta[@i].UnidadMedida" value="@item.UnidadMedida" />
+                                        </td>
+                                        <td class="text-center">
+                                            @item.CantidadPorPlato @item.UnidadMedida
+                                        </td>
+                                        <td class="text-center">
+                                            <strong>@item.CantidadNecesaria @item.UnidadMedida</strong>
+                                        </td>
+                                        <td class="text-center">
+                                            @if (suficienteStock)
+                                            {
+                                                <span class="text-success">
+                                                    <i class="fas fa-check-circle"></i> @item.StockActual @item.UnidadMedida
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-danger">
+                                                    <i class="fas fa-exclamation-triangle"></i> @item.StockActual @item.UnidadMedida
+                                                </span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            <input type="number"
+                                                   name="InsumosReceta[@i].CantidadAConsumir"
+                                                   class="form-control form-control-sm text-center cantidad-consumir"
+                                                   value="@(suficienteStock ? item.CantidadNecesaria : item.StockActual)"
+                                                   min="0"
+                                                   max="@item.StockActual"
+                                                   step="0.01"
+                                                   data-stock="@item.StockActual"
+                                                   style="max-width: 120px; display: inline-block;" />
+                                            <small class="text-muted d-block">@item.UnidadMedida</small>
+                                        </td>
+                                        <td class="text-center">
+                                            @if (suficienteStock)
+                                            {
+                                                <span class="badge bg-success"><i class="fas fa-check"></i> OK</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning"><i class="fas fa-exclamation"></i> Insuficiente</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Nota:</strong> Los valores se calculan automáticamente según la receta y la cantidad del pedido.
+                        Puedes ajustar las cantidades si es necesario.
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- Consumo Manual cuando no hay receta -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Sin Receta Definida</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-info-circle"></i>
+                        Este plato no tiene una receta configurada. Debes agregar insumos manualmente.
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label"><i class="fas fa-box"></i> Seleccionar Insumo</label>
+                            <select asp-for="IdInsumoManual"
+                                    asp-items="Model.InsumosDisponibles"
+                                    class="form-select">
+                                <option value="">-- Seleccione un insumo --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label"><i class="fas fa-sort-numeric-up"></i> Cantidad</label>
+                            <input asp-for="CantidadManual"
+                                   type="number"
+                                   class="form-control"
+                                   step="0.01"
+                                   min="0" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="button"
+                                    class="btn btn-primary w-100"
+                                    onclick="agregarInsumoManual()">
+                                <i class="fas fa-plus"></i> Agregar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Consumos Ya Registrados -->
+        @if (Model.ConsumosRegistrados != null && Model.ConsumosRegistrados.Any())
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Consumos Ya Registrados</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th><i class="fas fa-box"></i> Insumo</th>
+                                    <th class="text-center">Cantidad</th>
+                                    <th class="text-center">Fecha</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var consumo in Model.ConsumosRegistrados)
+                                {
+                                    <tr>
+                                        <td>@consumo.NombreInsumo</td>
+                                        <td class="text-center">
+                                            <strong>@consumo.CantidadConsumida @consumo.UnidadMedida</strong>
+                                        </td>
+                                        <td class="text-center">
+                                            @consumo.FechaConsumo.ToString("dd/MM/yyyy HH:mm")
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Botones de Acción -->
+        <div class="text-center mb-4">
+            <button type="submit" class="btn btn-success btn-lg px-5">
+                <i class="fas fa-check"></i> Registrar Consumo
+            </button>
+            <a asp-action="Detalles" asp-route-id="@Model.IdOrdenProduccion" class="btn btn-secondary btn-lg px-5">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Validar que las cantidades no excedan el stock
+        $('.cantidad-consumir').on('input', function() {
+            var cantidad = parseFloat($(this).val()) || 0;
+            var stock = parseFloat($(this).data('stock')) || 0;
+
+            if (cantidad > stock) {
+                $(this).val(stock);
+                alert('La cantidad no puede ser mayor al stock disponible');
+            }
+
+            if (cantidad < 0) {
+                $(this).val(0);
+            }
+        });
+
+        // Validación antes de enviar
+        $('#formConsumo').on('submit', function(e) {
+            var hayConsumo = false;
+
+            $('.cantidad-consumir').each(function() {
+                if (parseFloat($(this).val()) > 0) {
+                    hayConsumo = true;
+                }
+            });
+
+            if (!hayConsumo) {
+                e.preventDefault();
+                alert('Debe especificar al menos un insumo a consumir con cantidad mayor a 0');
+                return false;
+            }
+
+            return confirm('¿Está seguro de registrar este consumo? Esta acción actualizará el stock de los insumos.');
+        });
+
+        // Función para agregar insumo manual (cuando no hay receta)
+        function agregarInsumoManual() {
+            var idInsumo = $('#IdInsumoManual').val();
+            var cantidad = $('#CantidadManual').val();
+
+            if (!idInsumo || !cantidad || cantidad <= 0) {
+                alert('Debe seleccionar un insumo y especificar una cantidad válida');
+                return;
+            }
+
+            if (confirm('¿Registrar el consumo de este insumo?')) {
+                $.post('@Url.Action("RegistrarConsumoManual", "OrdenProduccion")', {
+                    idOrdenProduccion: @Model.IdOrdenProduccion,
+                    idInsumo: idInsumo,
+                    cantidad: cantidad,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                }, function(response) {
+                    if (response.success) {
+                        alert('Consumo registrado correctamente');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + response.message);
+                    }
+                });
+            }
+        }
+    </script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

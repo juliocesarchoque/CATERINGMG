@@ -1,0 +1,185 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.OrdenProduccionEditarViewModel
+
+@{
+    ViewData["Title"] = "Editar Orden de Producción";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-edit"></i> Editar Orden de Producción #@Model.IdOrdenProduccion</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver al Listado
+            </a>
+        </div>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> <strong>Error:</strong>
+            <ul class="mb-0">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@error.ErrorMessage</li>
+                }
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <form asp-action="Editar" method="post" class="needs-validation">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="IdOrdenProduccion" />
+
+        <!-- 👇 CAMPOS HIDDEN PARA MANTENER LOS VALORES DE SOLO LECTURA -->
+        <input type="hidden" asp-for="NumeroPedido" />
+        <input type="hidden" asp-for="NombreCliente" />
+        <input type="hidden" asp-for="PlatoNombre" />
+        <input type="hidden" asp-for="Cantidad" />
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Información del Pedido (Solo Lectura)</h5>
+            </div>
+            <div class="card-body bg-light">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold">Número de Pedido</label>
+                        <input type="text" class="form-control-plaintext" readonly value="#@Model.NumeroPedido" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold">Cliente</label>
+                        <input type="text" class="form-control-plaintext" readonly value="@Model.NombreCliente" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold">Plato</label>
+                        <input type="text" class="form-control-plaintext" readonly value="@Model.PlatoNombre" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold">Cantidad</label>
+                        <input type="text" class="form-control-plaintext" readonly value="@Model.Cantidad" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-calendar-alt"></i> Información Editable</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="FechaInicio" class="form-label">
+                            <i class="fas fa-calendar-check"></i> Fecha de Inicio
+                        </label>
+                        <input asp-for="FechaInicio" class="form-control" type="date" />
+                        <span asp-validation-for="FechaInicio" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="FechaFin" class="form-label">
+                            <i class="fas fa-calendar-times"></i> Fecha de Fin
+                        </label>
+                        <input asp-for="FechaFin" class="form-control" type="date" />
+                        <span asp-validation-for="FechaFin" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Estado" class="form-label">
+                            <i class="fas fa-tasks"></i> Estado
+                        </label>
+                        <select asp-for="Estado" class="form-select">
+                            @foreach (var estado in Proyectocatering.AplicacionWeb.Models.OrdenProduccionEditarViewModel.EstadosDisponibles)
+                            {
+                                <option value="@estado" selected="@(estado == Model.Estado)">
+                                    @switch (estado)
+                                    {
+                                        case "Pendiente":
+                                            @:⏳ Pendiente
+                                            break;
+                                        case "En Progreso":
+                                            @:🔄 En Progreso
+                                            break;
+                                        case "Completada":
+                                            @:✅ Completada
+                                            break;
+                                        case "Cancelada":
+                                            @:❌ Cancelada
+                                            break;
+                                        default:
+                                            @estado
+                                            break;
+                                    }
+                                </option>
+                            }
+                        </select>
+                        <span asp-validation-for="Estado" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Prioridad" class="form-label">
+                            <i class="fas fa-flag"></i> Prioridad
+                        </label>
+                        <select asp-for="Prioridad" class="form-select">
+                            @foreach (var prioridad in Proyectocatering.AplicacionWeb.Models.OrdenProduccionEditarViewModel.PrioridadesDisponibles)
+                            {
+                                <option value="@prioridad" selected="@(prioridad == Model.Prioridad)">
+                                    @switch (prioridad)
+                                    {
+                                        case "Baja":
+                                            @:🟢 Baja
+                                            break;
+                                        case "Normal":
+                                            @:🔵 Normal
+                                            break;
+                                        case "Alta":
+                                            @:🟡 Alta
+                                            break;
+                                        default:
+                                            @prioridad
+                                            break;
+                                    }
+                                </option>
+                            }
+                        </select>
+                        <span asp-validation-for="Prioridad" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Observaciones" class="form-label">
+                            <i class="fas fa-comment-dots"></i> Observaciones
+                        </label>
+                        <textarea asp-for="Observaciones" class="form-control" rows="4" placeholder="Notas adicionales..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mb-4">
+            <button type="submit" class="btn btn-success btn-lg px-5">
+                <i class="fas fa-save"></i> Guardar Cambios
+            </button>
+            <a asp-action="Detalles" asp-route-id="@Model.IdOrdenProduccion" class="btn btn-info btn-lg px-5">
+                <i class="fas fa-eye"></i> Ver Detalles
+            </a>
+            <a asp-action="Index" class="btn btn-secondary btn-lg px-5">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,172 @@
+﻿@model List<Proyectocatering.AplicacionWeb.Models.OrdenProduccionListarViewModel>
+
+@{
+    ViewData["Title"] = "Órdenes de Producción";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>Órdenes de Producción</h2>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Registrar" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nueva Orden
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="alert alert-info text-center py-5">
+            <i class="fas fa-inbox fa-3x mb-3"></i>
+            <h5>No hay órdenes de producción registradas</h5>
+            <p class="text-muted">Haz clic en "Nueva Orden" para crear una</p>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th style="width: 5%">#</th>
+                                <th style="width: 20%">Pedido</th>
+                                <th style="width: 15%">Plato</th>
+                                <th style="width: 8%">Cantidad</th>
+                                <th style="width: 12%">Fecha Inicio</th>
+                                <th style="width: 10%">Estado</th>
+                                <th style="width: 10%">Prioridad</th>
+                                <th style="width: 20%" class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Count; i++)
+                            {
+                                <tr>
+                                    <td>@(Model.Count - i)</td>
+                                    <td>
+                                        <strong>#@Model[i].NumeroPedido</strong>
+                                        <br />
+                                        <small class="text-muted">@Model[i].NombreCliente</small>
+                                    </td>
+                                    <td>
+                                        @if (Model[i].Platos != null && Model[i].Platos.Any())
+                                        {
+                                            @foreach (var plato in Model[i].Platos)
+                                            {
+                                                <span class="badge bg-info">@plato</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (Model[i].Cantidades != null && Model[i].Cantidades.Any())
+                                        {
+                                            @foreach (var cantidad in Model[i].Cantidades)
+                                            {
+                                                <span>@cantidad</span>
+                                            }
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (Model[i].FechaInicio.HasValue)
+                                        {
+                                            <span>@Model[i].FechaInicio.Value.ToString("dd/MM/yyyy")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (Model[i].Estado == "Pendiente")
+                                        {
+                                            <span class="badge bg-warning">@Model[i].Estado</span>
+                                        }
+                                        else if (Model[i].Estado == "En Progreso")
+                                        {
+                                            <span class="badge bg-info">@Model[i].Estado</span>
+                                        }
+                                        else if (Model[i].Estado == "Completada")
+                                        {
+                                            <span class="badge bg-success">@Model[i].Estado</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@Model[i].Estado</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (string.IsNullOrEmpty(Model[i].Prioridad))
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                        else if (Model[i].Prioridad == "Baja")
+                                        {
+                                            <span class="badge bg-success">@Model[i].Prioridad</span>
+                                        }
+                                        else if (Model[i].Prioridad == "Normal")
+                                        {
+                                            <span class="badge bg-info">@Model[i].Prioridad</span>
+                                        }
+                                        else if (Model[i].Prioridad == "Alta")
+                                        {
+                                            <span class="badge bg-warning">@Model[i].Prioridad</span>
+                                        }
+                                        else if (Model[i].Prioridad == "Urgente")
+                                        {
+                                            <span class="badge bg-danger">@Model[i].Prioridad</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@Model[i].Prioridad</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-action="Detalles" asp-route-id="@Model[i].IdOrdenProduccion"
+                                           class="btn btn-sm btn-info" title="Ver detalles">
+                                            <i class="fas fa-info-circle"></i>
+                                        </a>
+                                        <a asp-action="Editar" asp-route-id="@Model[i].IdOrdenProduccion"
+                                           class="btn btn-sm btn-primary" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a asp-action="Eliminar" asp-route-id="@Model[i].IdOrdenProduccion"
+                                           class="btn btn-sm btn-danger"
+                                           onclick="return confirm('¿Está seguro de eliminar esta orden?');"
+                                           title="Eliminar">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

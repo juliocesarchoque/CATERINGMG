@@ -1,0 +1,428 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.ReportePedidosViewModel
+@{
+    ViewData["Title"] = "Reporte de Pedidos";
+}
+
+<style>
+    .stat-card {
+        transition: transform 0.2s;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+    .table-responsive {
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .badge-custom {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+    }
+
+    .header-reporte {
+        background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+    }
+
+    .table thead th {
+        background-color: #f8f9fc;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+    }
+
+    .card-header-custom {
+        background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+        color: white;
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Header del Reporte -->
+    <div class="header-reporte">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="mb-2"><i class="fas fa-shopping-cart"></i> Reporte de Pedidos</h1>
+                <p class="mb-0 opacity-75">Sistema de Gestión de Pedidos y Ventas</p>
+            </div>
+            <div class="col-md-4 text-right">
+                <h5 class="mb-0">Fecha: @DateTime.Now.ToString("dd/MM/yyyy")</h5>
+                <small>Hora: @DateTime.Now.ToString("HH:mm")</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card shadow mb-4">
+        <div class="card-header card-header-custom">
+            <h6 class="m-0 font-weight-bold"><i class="fas fa-filter"></i> Filtros de Búsqueda</h6>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="Index">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="FechaDesde" class="font-weight-bold">
+                                <i class="far fa-calendar-alt"></i> Fecha Desde
+                            </label>
+                            <input type="date" asp-for="FechaDesde" class="form-control form-control-lg" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="FechaHasta" class="font-weight-bold">
+                                <i class="far fa-calendar-alt"></i> Fecha Hasta
+                            </label>
+                            <input type="date" asp-for="FechaHasta" class="form-control form-control-lg" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="Estado" class="font-weight-bold">
+                                <i class="fas fa-flag"></i> Estado
+                            </label>
+                            <select asp-for="Estado" class="form-control form-control-lg">
+                                <option value="">Todos los estados</option>
+                                @foreach (var estado in ViewBag.Estados)
+                                {
+                                    <option value="@estado">@estado</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="IdCliente" class="font-weight-bold">
+                                <i class="fas fa-user"></i> Cliente
+                            </label>
+                            <select asp-for="IdCliente" class="form-control form-control-lg">
+                                <option value="">Todos los clientes</option>
+                                @foreach (var cliente in ViewBag.Clientes)
+                                {
+                                    <option value="@cliente.IdCliente">@cliente.NombreCompleto</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <button type="submit" class="btn btn-primary btn-lg mr-2">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                        <a asp-action="ExportarExcel"
+                           asp-route-fechaDesde="@Model.FechaDesde"
+                           asp-route-fechaHasta="@Model.FechaHasta"
+                           asp-route-estado="@Model.Estado"
+                           asp-route-idCliente="@Model.IdCliente"
+                           class="btn btn-success btn-lg mr-2">
+                            <i class="fas fa-file-excel"></i> Exportar CSV
+                        </a>
+                        <a asp-action="ExportarPdf"
+                           asp-route-fechaDesde="@Model.FechaDesde"
+                           asp-route-fechaHasta="@Model.FechaHasta"
+                           asp-route-estado="@Model.Estado"
+                           asp-route-idCliente="@Model.IdCliente"
+                           class="btn btn-danger btn-lg"
+                           target="_blank">
+                            <i class="fas fa-file-pdf"></i> Exportar PDF
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow stat-card h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Pedidos
+                            </div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">@Model.TotalPedidos</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clipboard-list fa-3x text-primary opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow stat-card h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Total Ventas
+                            </div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">Bs. @Model.TotalVentas.ToString("N2")</div>
+                            <small class="text-muted">ingresos totales</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-3x text-success opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow stat-card h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Promedio por Pedido
+                            </div>
+                            <div class="h3 mb-0 font-weight-bold text-gray-800">Bs. @Model.PromedioVenta.ToString("N2")</div>
+                            <small class="text-muted">ticket promedio</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-chart-line fa-3x text-info opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow stat-card h-100">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Estados de Pedidos
+                            </div>
+                            <div class="h6 mb-0 font-weight-bold text-gray-800">
+                                @foreach (var item in Model.PedidosPorEstado.Take(3))
+                                {
+                                    <span class="badge badge-info badge-custom">@item.Key: @item.Value</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-tasks fa-3x text-warning opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ✅ NUEVA SECCIÓN: Platos Más Vendidos -->
+    @if (Model.PlatosMasVendidos != null && Model.PlatosMasVendidos.Any())
+    {
+        <div class="card shadow mb-4">
+            <div class="card-header card-header-custom">
+                <h6 class="m-0 font-weight-bold">
+                    <i class="fas fa-trophy"></i> Top 10 Platos Más Vendidos
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th class="text-center">Posición</th>
+                                <th><i class="fas fa-utensils"></i> Plato</th>
+                                <th class="text-center"><i class="fas fa-shopping-cart"></i> Cantidad Vendida</th>
+                                <th class="text-right"><i class="fas fa-dollar-sign"></i> Total Ventas</th>
+                                <th>Popularidad</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int posicion = 1;
+                                decimal maxVentas = Model.PlatosMasVendidos.Max(p => p.CantidadVendida);
+                            }
+                            @foreach (var plato in Model.PlatosMasVendidos)
+                            {
+                                var porcentaje = maxVentas > 0 ? ((decimal)plato.CantidadVendida / maxVentas * 100) : 0;
+                                string medallaIcon = posicion == 1 ? "fa-trophy text-warning" :
+                                posicion == 2 ? "fa-medal text-secondary" :
+                                posicion == 3 ? "fa-medal text-bronze" : "fa-star text-muted";
+                                <tr>
+                                    <td class="text-center">
+                                        <h4 class="mb-0">
+                                            <i class="fas @medallaIcon"></i>
+                                            <span class="ml-2">#@posicion</span>
+                                        </h4>
+                                    </td>
+                                    <td><strong>@plato.NombrePlato</strong></td>
+                                    <td class="text-center">
+                                        <span class="badge badge-primary badge-custom">
+                                            @plato.CantidadVendida unidades
+                                        </span>
+                                    </td>
+                                    <td class="text-right">
+                                        <strong class="text-success">Bs. @plato.TotalVentas.ToString("N2")</strong>
+                                    </td>
+                                    <td>
+                                        <div class="progress">
+                                            <div class="progress-bar bg-success" role="progressbar"
+                                                 style="width: @porcentaje.ToString("F0")%"
+                                                 aria-valuenow="@porcentaje" aria-valuemin="0" aria-valuemax="100">
+                                                @porcentaje.ToString("F1")%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                posicion++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    <!-- Distribución por Estado -->
+    @if (Model.PedidosPorEstado.Any())
+    {
+        <div class="card shadow mb-4">
+            <div class="card-header card-header-custom">
+                <h6 class="m-0 font-weight-bold">
+                    <i class="fas fa-chart-pie"></i> Distribución de Pedidos por Estado
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-flag"></i> Estado</th>
+                                <th class="text-center"><i class="fas fa-list-ol"></i> Cantidad</th>
+                                <th>Porcentaje</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.PedidosPorEstado.OrderByDescending(x => x.Value))
+                            {
+                                var porcentaje = Model.TotalPedidos > 0 ? ((decimal)item.Value / Model.TotalPedidos * 100) : 0;
+                                string badgeClass = item.Key == "Completado" ? "badge-success" :
+                                item.Key == "Pendiente" ? "badge-warning" :
+                                item.Key == "Cancelado" ? "badge-danger" : "badge-info";
+                                <tr>
+                                    <td><span class="badge @badgeClass badge-custom">@item.Key</span></td>
+                                    <td class="text-center"><strong>@item.Value</strong></td>
+                                    <td>
+                                        <div class="progress">
+                                            <div class="progress-bar bg-primary" role="progressbar"
+                                                 style="width: @porcentaje.ToString("F0")%"
+                                                 aria-valuenow="@porcentaje" aria-valuemin="0" aria-valuemax="100">
+                                                @porcentaje.ToString("F1")%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Tabla de Pedidos -->
+    <div class="card shadow mb-4">
+        <div class="card-header card-header-custom">
+            <h6 class="m-0 font-weight-bold">
+                <i class="fas fa-list"></i> Listado Detallado de Pedidos
+            </h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th class="text-center">ID</th>
+                            <th><i class="fas fa-user"></i> Cliente</th>
+                            <th><i class="far fa-calendar-alt"></i> Fecha Evento</th>
+                            <th class="text-center"><i class="fas fa-flag"></i> Estado</th>
+                            <th><i class="fas fa-map-marker-alt"></i> Ubicación</th>
+                            <th class="text-center"><i class="fas fa-utensils"></i> Platos</th>
+                            <th class="text-right"><i class="fas fa-dollar-sign"></i> Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var pedido in Model.Pedidos)
+                        {
+                            <tr>
+                                <td class="text-center font-weight-bold">#@pedido.IdPedido</td>
+                                <td>
+                                    <i class="fas fa-user-circle text-muted"></i> @pedido.Cliente
+                                </td>
+                                <td>
+                                    <i class="far fa-clock text-muted"></i>
+                                    @pedido.FechaEvento.ToString("dd/MM/yyyy")
+                                </td>
+                                <td class="text-center">
+                                    @if (pedido.Estado == "Completado")
+                                    {
+                                        <span class="badge badge-success badge-custom">
+                                            <i class="fas fa-check-circle"></i> @pedido.Estado
+                                        </span>
+                                    }
+                                    else if (pedido.Estado == "Pendiente")
+                                    {
+                                        <span class="badge badge-warning badge-custom">
+                                            <i class="fas fa-clock"></i> @pedido.Estado
+                                        </span>
+                                    }
+                                    else if (pedido.Estado == "Cancelado")
+                                    {
+                                        <span class="badge badge-danger badge-custom">
+                                            <i class="fas fa-times-circle"></i> @pedido.Estado
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-info badge-custom">
+                                            <i class="fas fa-info-circle"></i> @pedido.Estado
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <i class="fas fa-map-marker-alt text-muted"></i> @pedido.UbicacionEvento
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge badge-primary badge-custom">@pedido.CantidadPlatos</span>
+                                </td>
+                                <td class="text-right">
+                                    <strong class="text-success">Bs. @pedido.Total.ToString("N2")</strong>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#dataTable').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/Spanish.json"
+                },
+                "order": [[2, "desc"]],
+                "pageLength": 25,
+                "responsive": true,
+                "dom": '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>rtip'
+            });
+        });
+    </script>
+}

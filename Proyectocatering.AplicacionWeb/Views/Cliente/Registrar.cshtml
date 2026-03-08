@@ -1,0 +1,57 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.ClienteViewModel
+
+@{
+    ViewData["Title"] = "Registrar Cliente";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2 class="mb-4">Registrar Cliente</h2>
+
+<form asp-action="Registrar" method="post" class="needs-validation" novalidate>
+    <div class="mb-3">
+        <label asp-for="NombreCompleto" class="form-label">Nombre Completo</label>
+        <input asp-for="NombreCompleto" class="form-control" required />
+        <span asp-validation-for="NombreCompleto" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Telefono" class="form-label">Teléfono</label>
+        <input asp-for="Telefono" class="form-control" />
+        <span asp-validation-for="Telefono" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Correo" class="form-label">Correo Electrónico</label>
+        <input asp-for="Correo" type="email" class="form-control" />
+        <span asp-validation-for="Correo" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="TipoCliente" class="form-label">Tipo de Cliente</label>
+        <select asp-for="TipoCliente" class="form-select" required>
+            <option value="">-- Seleccione --</option>
+            <option value="Particular">Particular</option>
+            <option value="Empresa">Empresa</option>
+        </select>
+        <span asp-validation-for="TipoCliente" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Estado" class="form-label">Estado</label>
+        <select asp-for="Estado" class="form-select" required>
+            <option value="">-- Seleccione --</option>
+            <option value="true">Activo</option>
+            <option value="false">Inactivo</option>
+        </select>
+        <span asp-validation-for="Estado" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

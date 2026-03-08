@@ -1,0 +1,65 @@
+﻿@model List<Proyectocatering.AplicacionWeb.Models.ClienteViewModel>
+
+@{
+    ViewData["Title"] = "Clientes";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2 class="mb-4">Listado de Clientes</h2>
+
+<div class="mb-3">
+    <a asp-controller="Cliente" asp-action="Registrar" class="btn btn-success">
+        <i class="fas fa-plus"></i> Registrar Cliente
+    </a>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Nombre</th>
+            <th>Teléfono</th>
+            <th>Correo</th>
+            <th>Tipo de Cliente</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Any())
+        {
+            foreach (var cliente in Model)
+            {
+                <tr>
+                    <td>@cliente.NombreCompleto</td>
+                    <td>@cliente.Telefono</td>
+                    <td>@cliente.Correo</td>
+                    <td>@cliente.TipoCliente</td>
+                    <td>
+                        @if (cliente.Estado == true)
+                        {
+                            <span class="badge bg-success">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Inactivo</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Editar" asp-route-id="@cliente.IdCliente" class="btn btn-sm btn-warning">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a asp-action="Eliminar" asp-route-id="@cliente.IdCliente" class="btn btn-sm btn-danger" onclick="return confirm('¿Está seguro de eliminar este cliente?');">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="6" class="text-center">No hay clientes registrados.</td>
+            </tr>
+        }
+    </tbody>
+</table>

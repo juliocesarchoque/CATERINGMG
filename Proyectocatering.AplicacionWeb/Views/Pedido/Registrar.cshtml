@@ -1,0 +1,391 @@
+﻿@model Proyectocatering.AplicacionWeb.Models.PedidoViewModel
+
+@{
+    ViewData["Title"] = "Registrar Pedido";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h2 class="mb-4">@ViewData["Title"]</h2>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger" role="alert">
+                    <h4 class="alert-heading">Errores en el formulario:</h4>
+                    <ul>
+                        @foreach (var modelState in ViewData.ModelState.Values)
+                        {
+                            @foreach (var error in modelState.Errors)
+                            {
+                                <li>@error.ErrorMessage</li>
+                            }
+                        }
+                    </ul>
+                </div>
+            }
+
+            <form asp-action="Registrar" method="post" id="formPedido">
+                @Html.AntiForgeryToken()
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <!-- CLIENTE CON AUTOCOMPLETADO -->
+                        <div class="mb-3 position-relative">
+                            <label for="nombreCliente" class="form-label fw-bold">Cliente <span class="text-danger">*</span></label>
+                            <input type="text" id="nombreCliente" class="form-control" placeholder="Escriba nombre, teléfono o correo..." autocomplete="off" />
+                            <input type="hidden" asp-for="IdCliente" id="IdCliente" />
+                            <div id="listaSugerencias" class="list-group position-absolute w-100 mt-1" style="z-index: 1000; max-height: 300px; overflow-y: auto;"></div>
+                            <small class="text-muted">Seleccione un cliente de la lista</small>
+                            <span class="text-danger d-block" id="errorCliente"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <!-- FECHA DEL EVENTO -->
+                        <div class="mb-3">
+                            <label asp-for="FechaEvento" class="form-label fw-bold"></label>
+                            <input asp-for="FechaEvento" type="date" class="form-control" required />
+                            <span asp-validation-for="FechaEvento" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <!-- ESTADO -->
+                        <div class="mb-3">
+                            <label asp-for="Estado" class="form-label fw-bold"></label>
+                            <select asp-for="Estado" class="form-select">
+                                <option value="Pendiente">Pendiente</option>
+                                <option value="Confirmado">Confirmado</option>
+                                <option value="Cancelado">Cancelado</option>
+                            </select>
+                            <span asp-validation-for="Estado" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <!-- UBICACIÓN -->
+                        <div class="mb-3">
+                            <label asp-for="UbicacionEvento" class="form-label fw-bold"></label>
+                            <input asp-for="UbicacionEvento" class="form-control" placeholder="Ej: Salón XYZ, Avenida Principal..." value="Por definir" />
+                            <span asp-validation-for="UbicacionEvento" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OBSERVACIONES -->
+                <!-- OBSERVACIONES -->
+                <div class="mb-3">
+                    <label for="Observaciones" class="form-label fw-bold">Observaciones</label>
+                    <textarea id="Observaciones" name="Observaciones" class="form-control" rows="3" placeholder="Notas adicionales del pedido...">Sin observaciones</textarea>
+                    <span asp-validation-for="Observaciones" class="text-danger"></span>
+                </div>
+
+                <!-- TABLA DE DETALLES -->
+                <div class="card mb-4 border-primary">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="fas fa-list-ul me-2"></i>Detalle de Platos</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="tablaPlatos">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Plato</th>
+                                        <th width="100px">Cantidad</th>
+                                        <th width="130px">Precio Unit.</th>
+                                        <th width="100px">Subtotal</th>
+                                        <th width="50px">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        if (!Model.Detalles.Any())
+                                        {
+                                            Model.Detalles.Add(new Proyectocatering.AplicacionWeb.Models.DetallePedidoItem());
+                                        }
+                                    }
+                                    @for (var i = 0; i < Model.Detalles.Count; i++)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <select asp-for="Detalles[i].IdPlato" asp-items="Model.ListaPlatos" class="form-select plato-select" required>
+                                                    <option value="">-- Seleccione plato --</option>
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <input asp-for="Detalles[i].Cantidad" type="number" min="1" class="form-control cantidad text-center" required />
+                                            </td>
+                                            <td>
+                                                <input asp-for="Detalles[i].PrecioUnitario" type="number" step="0.01" class="form-control precio text-end" readonly />
+                                            </td>
+                                            <td>
+                                                <span class="subtotal fw-bold text-success">0.00</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <button type="button" class="btn btn-sm btn-danger" onclick="eliminarFila(this)">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="text-end mt-3">
+                            <button type="button" class="btn btn-success btn-sm" onclick="agregarFila()">
+                                <i class="fas fa-plus me-1"></i>Agregar Plato
+                            </button>
+                        </div>
+
+                        <hr class="my-3" />
+
+                        <div class="text-end">
+                            <h5>Total Pedido: <span class="text-success fw-bold" id="totalPedido">0.00 Bs</span></h5>
+                        </div>
+
+                        <input type="hidden" asp-for="Total" id="Total" />
+                    </div>
+                </div>
+
+                <!-- BOTONES DE ACCIÓN -->
+                <div class="mt-4 text-end">
+                    <button type="submit" class="btn btn-primary btn-lg" id="btnRegistrar">
+                        <i class="fas fa-save me-2"></i>Registrar Pedido
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary btn-lg ms-2">
+                        <i class="fas fa-times me-2"></i>Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        var preciosPlatos = @Html.Raw(Json.Serialize(Model.PreciosPlatos));
+        var contadorFilas = @Model.Detalles.Count;
+
+        // ===== AUTOCOMPLETADO DE CLIENTE =====
+        $(document).ready(function () {
+            let timeout = null;
+
+            $('#nombreCliente').on('input', function () {
+                clearTimeout(timeout);
+                const termino = $(this).val().trim();
+                $('#IdCliente').val(''); // Limpiar el campo oculto
+                $('#errorCliente').text(''); // Limpiar error
+
+                if (termino.length < 2) {
+                    $('#listaSugerencias').empty().hide();
+                    return;
+                }
+
+                timeout = setTimeout(function () {
+                    $.ajax({
+                        url: '@Url.Action("BuscarClientes", "Pedido")',
+                        data: { termino: termino },
+                        success: function (data) {
+                            let lista = $('#listaSugerencias').empty();
+                            if (data.length === 0) {
+                                lista.html('<div class="list-group-item">No se encontraron clientes</div>').show();
+                                return;
+                            }
+                            data.forEach(function (cliente) {
+                                lista.append(`<a href="#" class="list-group-item list-group-item-action" data-id="${cliente.id}" data-nombre="${cliente.nombre}">${cliente.nombre}</a>`);
+                            });
+                            lista.show();
+
+                            $('.list-group-item').click(function (e) {
+                                e.preventDefault();
+                                const clienteId = $(this).data('id');
+                                const clienteNombre = $(this).data('nombre');
+                                $('#nombreCliente').val(clienteNombre);
+                                $('#IdCliente').val(clienteId);
+                                lista.empty().hide();
+                            });
+                        },
+                        error: function () {
+                            $('#listaSugerencias').html('<div class="list-group-item text-danger">Error al buscar clientes</div>').show();
+                        }
+                    });
+                }, 300);
+            });
+
+            // Cerrar sugerencias al hacer click fuera
+            $(document).click(function (e) {
+                if (!$(e.target).closest('#nombreCliente, #listaSugerencias').length) {
+                    $('#listaSugerencias').empty().hide();
+                }
+            });
+        });
+
+        // ===== VALIDACIÓN DEL FORMULARIO =====
+        $('#formPedido').on('submit', function (e) {
+            const idCliente = $('#IdCliente').val();
+            const filas = $('#tablaPlatos tbody tr').length;
+            const fecha = $('#FechaEvento').val();
+            const total = parseFloat($('#Total').val()) || 0;
+
+            console.log("Validando...");
+            console.log("IdCliente:", idCliente);
+            console.log("Filas:", filas);
+            console.log("Fecha:", fecha);
+            console.log("Total:", total);
+
+            // Validar que se haya seleccionado cliente
+            if (!idCliente || idCliente == "0") {
+                e.preventDefault();
+                $('#errorCliente').text('⚠️ Debe seleccionar un cliente válido de la lista');
+                console.error("Error: Cliente no válido");
+                return false;
+            }
+
+            // Validar fecha
+            if (!fecha) {
+                e.preventDefault();
+                alert('⚠️ Debe seleccionar una fecha de evento');
+                console.error("Error: Fecha no válida");
+                return false;
+            }
+
+            // Validar que haya al menos una fila
+            if (filas === 0) {
+                e.preventDefault();
+                alert('⚠️ Debe agregar al menos un plato al pedido');
+                console.error("Error: Sin filas");
+                return false;
+            }
+
+            // Validar que total sea > 0
+            if (total <= 0) {
+                e.preventDefault();
+                alert('⚠️ El total debe ser mayor a 0');
+                console.error("Error: Total es 0");
+                return false;
+            }
+
+            // Validar que todas las filas tengan datos
+            let valido = true;
+            $('#tablaPlatos tbody tr').each(function () {
+                const platoId = $(this).find('.plato-select').val();
+                const cantidad = $(this).find('.cantidad').val();
+                const precio = $(this).find('.precio').val();
+
+                console.log(`Fila - Plato: ${platoId}, Cantidad: ${cantidad}, Precio: ${precio}`);
+
+                if (!platoId || !cantidad || !precio || precio == "0") {
+                    valido = false;
+                    return false;
+                }
+            });
+
+            if (!valido) {
+                e.preventDefault();
+                alert('⚠️ Todos los campos de los platos deben estar completos y con precio > 0');
+                console.error("Error: Fila incompleta");
+                return false;
+            }
+
+            console.log("✅ Validación exitosa, enviando formulario...");
+        });
+
+        // ===== MANEJO DE PLATOS =====
+        function actualizarTotal() {
+            let total = 0;
+            $('#tablaPlatos tbody tr').each(function () {
+                const cantidad = parseFloat($(this).find('.cantidad').val()) || 0;
+                const precio = parseFloat($(this).find('.precio').val()) || 0;
+                const subtotal = cantidad * precio;
+                $(this).find('.subtotal').text(subtotal.toFixed(2));
+                total += subtotal;
+            });
+            $('#totalPedido').text(total.toFixed(2) + ' Bs');
+            $('#Total').val(total.toFixed(2));
+        }
+
+        function agregarFila() {
+            let opciones = '<option value="">-- Seleccione plato --</option>';
+        @foreach (var item in Model.ListaPlatos)
+        {
+            <text>opciones += `<option value="@item.Value">@item.Text</option>`;</text>
+        }
+
+            const nuevaFila = `
+                <tr>
+                    <td>
+                        <select name="Detalles[${contadorFilas}].IdPlato" class="form-select plato-select" required>
+                            ${opciones}
+                        </select>
+                    </td>
+                    <td>
+                        <input name="Detalles[${contadorFilas}].Cantidad" type="number" min="1" value="1" class="form-control cantidad text-center" required />
+                    </td>
+                    <td>
+                        <input name="Detalles[${contadorFilas}].PrecioUnitario" type="number" step="0.01" class="form-control precio text-end" readonly />
+                    </td>
+                    <td>
+                        <span class="subtotal fw-bold text-success">0.00</span>
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-danger" onclick="eliminarFila(this)">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>`;
+
+            $('#tablaPlatos tbody').append(nuevaFila);
+            contadorFilas++;
+            asignarEventos();
+            actualizarTotal();
+        }
+
+        function eliminarFila(boton) {
+            if ($('#tablaPlatos tbody tr').length > 1) {
+                $(boton).closest('tr').remove();
+                reindexarFilas();
+                actualizarTotal();
+            } else {
+                alert('Debe mantener al menos una fila en la tabla');
+            }
+        }
+
+        function reindexarFilas() {
+            contadorFilas = 0;
+            $('#tablaPlatos tbody tr').each(function (index) {
+                $(this).find('.plato-select').attr('name', `Detalles[${index}].IdPlato`);
+                $(this).find('.cantidad').attr('name', `Detalles[${index}].Cantidad`);
+                $(this).find('.precio').attr('name', `Detalles[${index}].PrecioUnitario`);
+                contadorFilas++;
+            });
+        }
+
+        function asignarEventos() {
+            $('.plato-select').off('change').on('change', function () {
+                const platoId = parseInt($(this).val());
+                const fila = $(this).closest('tr');
+
+                if (platoId && preciosPlatos[platoId]) {
+                    const precio = preciosPlatos[platoId];
+                    fila.find('.precio').val(precio.toFixed(2));
+                } else {
+                    fila.find('.precio').val('0');
+                }
+                actualizarTotal();
+            });
+
+            $('.cantidad, .precio').off('input').on('input', actualizarTotal);
+        }
+
+        // Inicializar
+        $(document).ready(function () {
+            asignarEventos();
+            actualizarTotal();
+        });
+    </script>
+}

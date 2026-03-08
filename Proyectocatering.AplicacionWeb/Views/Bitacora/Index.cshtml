@@ -1,0 +1,99 @@
+﻿@model List<Proyectocatering.AplicacionWeb.Controllers.BitacoraViewModel>
+
+@{
+    ViewData["Title"] = "Bitácora";
+    int totalRecords = (int)ViewData["TotalRecords"];
+    int pageSize = (int)ViewData["PageSize"];
+    int currentPage = (int)ViewData["CurrentPage"];
+    string usuarioFiltro = ViewData["UsuarioFiltro"]?.ToString() ?? "";
+    string moduloFiltro = ViewData["ModuloFiltro"]?.ToString() ?? "";
+    string tipoFiltro = ViewData["TipoFiltro"]?.ToString() ?? "";
+    int totalPages = (int)Math.Ceiling(totalRecords / (double)pageSize);
+}
+
+<h1>Consultar Bitácora</h1>
+
+<form method="get" class="mb-4">
+    <div class="row align-items-end">
+
+        <div class="col-12 col-md-6 col-lg-3 mb-3">
+            <label for="usuario">Usuario o Empleado</label>
+            <input type="text" id="usuario" name="usuario" class="form-control" value="@usuarioFiltro" placeholder="Nombre o Usuario" />
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3 mb-3">
+            <label for="modulo">Módulo</label>
+            <select id="modulo" name="modulo" class="form-control">
+                <option value="">Todos</option>
+                <option value="Pedidos" selected="@(moduloFiltro == "Pedidos")">Pedidos</option>
+                <option value="Producción" selected="@(moduloFiltro == "Producción")">Producción</option>
+                <option value="Administración" selected="@(moduloFiltro == "Administración")">Administración</option>
+            </select>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3 mb-3">
+            <label for="tipo">Movimiento</label>
+            <select id="tipo" name="tipo" class="form-control">
+                <option value="">Todos</option>
+                <option value="Inserción" selected="@(tipoFiltro == "Inserción")">Inserción</option>
+                <option value="Actualización" selected="@(tipoFiltro == "Actualización")">Actualización</option>
+                <option value="Eliminación" selected="@(tipoFiltro == "Eliminación")">Eliminación</option>
+            </select>
+        </div>
+
+        <div class="col-12 col-md-auto mb-3 d-grid">
+            <button type="submit" class="btn btn-primary">Filtrar</button>
+        </div>
+    </div>
+</form>
+
+<table class="table table-bordered table-hover">
+    <thead>
+        <tr>
+            <th>IdBitácora</th>
+            <th>Usuario</th>
+            <th>Empleado</th>
+            <th>Acción</th>
+            <th>Fecha y Hora</th>
+            <th>Módulo Afectado</th>
+            <th>Detalle</th>
+            <th>Tipo de Movimiento</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="8" class="text-center">No hay registros</td></tr>
+        }
+        else
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.IdBitacora</td>
+                    <td>@item.NombreUsuario</td>
+                    <td>@item.NombreEmpleado</td>
+                    <td>@item.Accion</td>
+                    <td>@item.FechaHora.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>@item.ModuloAfectado</td>
+                    <td>@item.Detalle</td>
+                    <td>@item.TipoMovimiento</td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+<nav aria-label="Page navigation">
+    <ul class="pagination">
+        <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+            <a class="page-link" href="@Url.Action("Index", new { usuario = usuarioFiltro, modulo = moduloFiltro, tipo = tipoFiltro, page = currentPage - 1 })">Anterior</a>
+        </li>
+        <li class="page-item disabled">
+            <span class="page-link">Página @currentPage de @totalPages</span>
+        </li>
+        <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+            <a class="page-link" href="@Url.Action("Index", new { usuario = usuarioFiltro, modulo = moduloFiltro, tipo = tipoFiltro, page = currentPage + 1 })">Siguiente</a>
+        </li>
+    </ul>
+</nav>

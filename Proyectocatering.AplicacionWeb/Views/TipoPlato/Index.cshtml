@@ -1,0 +1,81 @@
+﻿@model IEnumerable<Proyectocatering.Entity.TipoPlato>
+
+@{
+    ViewData["Title"] = "Gestionar Tipos de Platos";
+}
+
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>Tipos de Platos</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Registrar")" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nuevo Tipo de Plato
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-hover table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width: 50%">Nombre</th>
+                    <th style="width: 20%">Platos Asociados</th>
+                    <th style="width: 30%" class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var tipo in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@tipo.Nombre</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">@tipo.Platos.Count</span>
+                            </td>
+                            <td class="text-center">
+                                <a href="@Url.Action("Editar", new { id = tipo.IdTipoPlato })"
+                                   class="btn btn-sm btn-warning">
+                                    <i class="bi bi-pencil"></i> Editar
+                                </a>
+                                <a href="@Url.Action("Eliminar", new { id = tipo.IdTipoPlato })"
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('¿Está seguro de que desea eliminar este tipo de plato?');">
+                                    <i class="bi bi-trash"></i> Eliminar
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox"></i> No hay tipos de platos registrados
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
